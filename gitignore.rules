@@ -62,3 +62,8 @@ CLAUDE.md
 # this for clones that already exist; the template is what makes a newly stamped repo carry
 # it on its own.
 .agent-locks/
+
+# Builder scratch (logs, red evidence) under .work/, written in whatever repo a
+# builder works in and never committed. The templates' own repos ignored it; the
+# rules they lay did not, so consumers showed it as untracked (2026-11-30).
+.work/
