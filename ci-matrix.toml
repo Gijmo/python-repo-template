@@ -29,6 +29,8 @@ name = "star"
 answers = { project_name = "Gate Py", variant = "star", mcp = true }
 present = [
   "catalog-info.yaml",
+  "mkdocs.yml",
+  "docs/index.md",
   ".gitignore",                    # F5a: the pre-wrapped managed block
   "src/gate_py/server.py",         # the FastMCP entrypoint - mcp only
   "src/gate_py/settings.py",
@@ -58,6 +60,8 @@ name = "star-no-mcp"
 answers = { project_name = "Gate Py", variant = "star", mcp = false }
 present = [
   "catalog-info.yaml",
+  "mkdocs.yml",
+  "docs/index.md",
   "pyproject.toml",
   "src/gate_py/settings.py",
   "src/gate_py/health.py",
@@ -81,6 +85,8 @@ name = "library"
 answers = { project_name = "Gate Py", variant = "library", mcp = false }
 present = [
   "catalog-info.yaml",
+  "mkdocs.yml",
+  "docs/index.md",
   ".gitignore",                    # F5a: the pre-wrapped managed block
   "pyproject.toml",
   "src/gate_py/__init__.py",
@@ -109,6 +115,8 @@ name = "library-mcp"
 answers = { project_name = "Gate Py", variant = "library", mcp = true }
 present = [
   "catalog-info.yaml",
+  "mkdocs.yml",
+  "docs/index.md",
   "pyproject.toml",
   "src/gate_py/server.py",
   "src/gate_py/settings.py",
@@ -134,6 +142,8 @@ name = "is-sdk"
 answers = { project_name = "Gate Py", variant = "library", mcp = false, is_sdk = true }
 present = [
   "catalog-info.yaml",
+  "mkdocs.yml",
+  "docs/index.md",
   ".gitignore",                    # F5a: the pre-wrapped managed block
   "pyproject.toml",
   # THE ONE PRODUCT MODULE THE SDK STILL RECEIVES, and it is pinned PRESENT on

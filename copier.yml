@@ -149,6 +149,9 @@ _skip_if_exists:
   - rules/**
   - cosign.pub
   - catalog-info.yaml
+  # TechDocs: born once, then the star's
+  - mkdocs.yml
+  - docs/**
 
 project_name:
   type: str
