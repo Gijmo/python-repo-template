@@ -1,0 +1,9 @@
+site_name: {{ service_name | tojson }}
+site_description: {{ description | tojson }}
+repo_url: {{ ("https://git.notusmi.com/rob/" ~ service_name) | tojson }}
+edit_uri: src/branch/main/docs/
+docs_dir: docs
+plugins:
+  - techdocs-core
+nav:
+  - Overview: index.md

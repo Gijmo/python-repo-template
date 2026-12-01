@@ -8,6 +8,7 @@ metadata:
   description: "Copier template that scaffolds a standard, container-ready Forge Python project."
   annotations:
     backstage.io/source-location: "url:https://git.notusmi.com/rob/python-repo-template"
+    backstage.io/techdocs-ref: "dir:."
   tags:
     - "config"
 spec:
