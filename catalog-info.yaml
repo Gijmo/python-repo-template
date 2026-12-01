@@ -14,4 +14,4 @@ spec:
   type: "config"
   lifecycle: "experimental"
   owner: "group:default/rob"
-  system: "forge-fleet"
+  system: "python-repo-template"
