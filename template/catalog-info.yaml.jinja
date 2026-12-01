@@ -11,4 +11,4 @@ spec:
   type: {{ ('service' if variant == 'star' else 'library') | tojson }}
   lifecycle: "experimental"
   owner: "group:default/rob"
-  system: "forge-fleet"
+  system: {{ service_name | tojson }}
