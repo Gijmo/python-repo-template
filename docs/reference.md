@@ -1,6 +1,6 @@
 # Reference
 
-This repo has no MCP verbs, REST routes or CLI of its own beyond `tools/copier_migrate.py`. Its public surface is the copier question set, the render matrix and the files a stamp contains.
+This repo has no MCP verbs, REST routes or CLI of its own. Its public surface is the copier question set, the render matrix and the files a stamp contains.
 
 ## Questions
 
@@ -19,22 +19,15 @@ Defined in `copier.yml`. Computed answers (`when: false`) are never asked.
 | `runs_process` | bool | `variant != 'library' or mcp` | computed |
 | `package_dir` | str | `.` | `variant == 'library'` |
 | `mcp` | bool | `true` | always |
-| `core_backed` | bool | `false` | always |
 | `oneiroi_stub` | bool | `true` | `mcp` |
-| `core_base_tag` | str | `v0.1.0` | `mcp and core_backed` |
-| `core_version` | str | `v0.2.0` | `mcp and core_backed` |
 | `sovereign_database` | bool | `false` | `mcp` |
 | `db_kind` | choice | `postgres` (or `pgvector`) | `mcp and sovereign_database` |
 | `port` | int | `8000` | `variant == 'star' and mcp` |
 | `verb_prefix` | str | empty | `mcp` |
 | `critical_modules` | str | empty | always |
 | `author_name` | str | `Rob Fischer` | always |
-| `year` | int | `2026` | always |
-| `charter` | str | `description` | always |
-| `cluster` | str | `pantheon` | always |
+| `year` | int | the render year | always |
 | `star_namespace` | str | `package_name` | always |
-| `substrate_kind` | str | `container` | always |
-| `interstellar` | bool | `false` | always |
 
 ## Rendered files
 
@@ -65,16 +58,6 @@ Prefix is `<PACKAGE_NAME>_` in upper case.
 | `HOST`, `PORT` | `127.0.0.1`, the `port` answer | listen address (`mcp` only). Set `HOST=0.0.0.0` for a reachable deploy. |
 | `ALLOWED_HOSTS` | empty | comma list; enables DNS-rebinding protection when set |
 
-## tools/copier_migrate.py
-
-```text
-copier_migrate.py {retire|swap|replace|recipes} PATH --spec SPEC.json
-copier_migrate.py managed-block PATH --rules RULES --name NAME [--note TEXT ...]
-copier_migrate.py referee PATH --prev PREV
-```
-
-It always exits 0 unless the invocation itself is wrong. Specs live in `migrations/`.
-
 ## ci-matrix.toml
 
-One `[[case]]` per answer combination: `star`, `star-no-mcp`, `library`, `library-mcp`, `is-sdk`, `tooling-only`, `sovereign-db`, `core-backed`. Each case has `name`, `answers`, `present` and `absent` path lists. The top-level `parse` list names the globs whose rendered files must parse as TOML or JSON.
+One `[[case]]` per answer combination: `star`, `star-no-mcp`, `library`, `library-mcp`, `is-sdk`, `tooling-only`, `sovereign-db`. Each case has `name`, `answers`, `present` and `absent` path lists. The top-level `parse` list names the globs whose rendered files must parse as TOML or JSON.

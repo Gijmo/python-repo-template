@@ -31,9 +31,8 @@ below for how to actually validate a change.
 
 ```
 copier.yml            # Questions (project_name, package_name, service_name,
-                       # mcp, core_backed, sovereign_database, db_kind, port,
-                       # charter, cluster, star_namespace, substrate_kind,
-                       # interstellar, author_name, year) + _tasks (post-copy
+                       # mcp, sovereign_database, db_kind, port,
+                       # star_namespace, author_name, year) + _tasks (post-copy
                        # setup pipeline, see below).
 README.md              # This template repo's own user-facing doc.
 template/               # _subdirectory in copier.yml — the tree that gets
@@ -48,7 +47,7 @@ Inside `template/`:
   version single-sourced from `src/{{package_name}}/__init__.py`. Carries
   the canonical Forge lint/type/test policy: ruff `select = ["ALL"]` with a
   documented ignore list, mypy strict, pytest+coverage. Adds
-  `mcp[cli]` when `mcp`, `mnemosyne-core` when `core_backed`, `psycopg`/
+  `mcp[cli]` when `mcp`, `psycopg`/
   `pgvector` extras when `sovereign_database`. Resolves `forge-testkit` from
   the fleet's own PyPI index (`[[tool.uv.index]]`).
 - **`star.toml.jinja`** — the constellation `StarManifest` (validated by
@@ -84,22 +83,6 @@ Inside `template/`:
 - **`tests/test_smoke.py.jinja`** — version-format check, settings load,
   health surface, observability endpoint, oneiroi no-raise, and (when `mcp`)
   the `ping` tool + server name.
-- **`{% if mcp %}Dockerfile{% endif %}.jinja`** — three cases, `{%- if
-  core_backed %} ... {%- else %} ... {%- endif %}` inside ONE file:
-  1. `core_backed`: multi-stage, schema baked in from
-     `mnemosyne-core-base:{core_base_tag}`, builder is stock
-     `python:3.12-slim-bookworm` + `uv` binary copied in, needs `git` for the
-     `mnemosyne-core` pin.
-  2. not `core_backed`: builder is a warm `stellar_core:{kind}-v1.0` base
-     image (kind derived from `mcp`/`sovereign_database`/`db_kind` — e.g.
-     `python-mcp-pgvector`), no manual `git`/`uv` install needed.
-  Both cases produce a non-root runtime stage with a `HEALTHCHECK` dialing
-  `$PORT`.
-- **`{% if mcp %}compose.yaml{% endif %}.jinja`** — three cases gated by
-  `core_backed`/`sovereign_database`: sovereign (own DB, no host port,
-  private `{service}-net`), interim-shared (host port + shared corpus
-  `DATABASE_URL`), or stateless (no DB block at all). All three join the
-  `pantheon` network for the Kafka heartbeat.
 - **No `.forgejo/` at all, and that is the current shape rather than an
   omission.** This template used to pour `ci.yml`, `admit.yml`, a gated
   `deploy.yml` and a `versions.env` pinning the tool versions the last two
@@ -112,10 +95,7 @@ Inside `template/`:
   SQLi-shaped), deliberately non-overlapping with ruff's `S` (bandit) rules:
   ruff flags dangerous *sinks*, this flags untrusted *source → sink* flows.
   ASCII-only (opengrep chokes on non-ASCII under the runner's C locale).
-- **`cosign.pub`** (unconditional) **and**
-  **`{% if core_backed %}cosign.pub{% endif %}`** (conditional, byte-identical
-  content) — see Gotchas below; both render to the same destination path
-  `cosign.pub` when `core_backed: true`.
+- **`cosign.pub`** — the fleet's public verification key.
 - **`{{_copier_conf.answers_file}}.jinja`** → renders to
   `.copier-answers.yml`, copier's own bookkeeping file (records template +
   answers for `copier update`; the only file it still 3-way merges is
@@ -166,16 +146,15 @@ uv run --with pip-audit pip-audit
 ```
 
 Re-render with each meaningfully different answer combination before
-trusting a template edit — `mcp`, `core_backed`, `sovereign_database`, and
-`db_kind` each gate materially different file content (Dockerfile,
-compose.yaml, pyproject deps, star.toml entrypoint).
+trusting a template edit — `mcp`, `sovereign_database`, and
+`db_kind` each gate materially different pyproject content.
 
 The `_tasks` pipeline in `copier.yml` (what runs on a real `copier copy`,
 in order): normalize `.copier-answers.yml`'s trailing newline → `git init`
 → add `origin` (Forgejo) + `github` (mirror) remotes → `uv sync --extra dev`
 → `uv lock` (also runs on `update`, unconditionally)
 → `specify init --here --force --integration claude
---script ps --ignore-agent-tools` (spec-kit scaffold) → `specify extension
+--script sh --ignore-agent-tools` (spec-kit scaffold) → `specify extension
 disable agent-context` → `specify
 preset resolve speckit.plan` (verification step). A failure anywhere rolls
 back the whole stamp (copier task semantics) — no half-scaffolded repo is
@@ -191,15 +170,6 @@ left behind.
   the standard copier conditional-file idiom, not a bug, when you see it
   once. It IS suspicious when you see the same target path produced by two
   different source paths (see next point).
-- **Duplicate `cosign.pub`**: `template/cosign.pub` (unconditional) and
-  `template/{% if core_backed %}cosign.pub{% endif %}` (same byte content)
-  both exist. When `core_backed: true`, both source paths render to the
-  same destination `cosign.pub` — copier will process this list in some
-  order and one write "wins" harmlessly since the content is identical
-  today, but it is redundant and worth collapsing to just the unconditional
-  copy if you touch this area (it looks like a leftover from before the
-  admission gate applied to every stamped repo, not just `core_backed`
-  ones — verify with Rob before deleting, don't assume).
 - **`.jinja` suffix controls templating, not just naming.** Files without
   `.jinja` (e.g. `CODE_OF_CONDUCT.md`, `SECURITY.md`, `cosign.pub`,
   `.python-version`) are copied byte-for-byte — no Jinja evaluation inside
@@ -217,10 +187,9 @@ left behind.
   or `.claude/` here — by design (see Overview). Don't add one; the
   generated repo carries none either: its sessions load the ~/Forge
   CLAUDE.md/AGENTS.md that gavel lays above it, not anything copied from this template.
-- **`forge-testkit` and `mnemosyne-core`** resolve from the fleet's own
+- **`forge-testkit`** resolves from the fleet's own
   PyPI (devpi's `fleet/prod` at `packages.notusmi.com/pypi/fleet/prod/+simple/`)
-  and a public git tag pin respectively — the former needs network access to
-  the fleet to resolve; there is no vendoring. It was Nexus's pypi-hosted from
+  and needs network access to the fleet to resolve; there is no vendoring. It was Nexus's pypi-hosted from
   2026-09-10 to 2026-09-18 and Forgejo's before that; every version moved
   each time, hash-identical.
 - **cosign version pin discipline**: `versions.env`'s `COSIGN_VERSION` is
@@ -245,9 +214,6 @@ left behind.
   stay on devpi) — supplied `HealthState`, the ops adapters and
   `AsyncHeartbeatPublisher` until the template took them local. `is_sdk`
   remains only so the SDK's own answers file still renders.
-- **`mnemosyne-core-base`** (image) / **`mnemosyne-core`** (git-pinned
-  package) — the `core_backed` path's baked private schema + public core
-  package.
 - **`ouranos`** — publishes the signed policy authority image
   (`ouranos:policy-vN`) that `admit.yml` evaluates against.
 - **`telescope`** — publishes the signed fleet roster
