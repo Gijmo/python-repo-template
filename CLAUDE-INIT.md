@@ -91,10 +91,10 @@ Inside `template/`:
   admission check and its image build from the door's lanes, which are
   declared centrally and always current, so there is nothing per-repo left to
   pour and nothing per-repo left to drift.
-- **`rules/sast/dataflow.yml`** — vendored opengrep taint rules (SSRF,
-  SQLi-shaped), deliberately non-overlapping with ruff's `S` (bandit) rules:
-  ruff flags dangerous *sinks*, this flags untrusted *source → sink* flows.
-  ASCII-only (opengrep chokes on non-ASCII under the runner's C locale).
+- **`rules/sast/fleet-python.yml`** and **`ruff.toml`** — inert copies of the
+  CI rulesets foundry-tools embeds, written by `rulesets emit` under a header
+  that says they are informational only. CI runs its own embedded copy for
+  every language a tree holds; editing these changes nothing.
 - **`cosign.pub`** — the fleet's public verification key.
 - **`{{_copier_conf.answers_file}}.jinja`** → renders to
   `.copier-answers.yml`, copier's own bookkeeping file (records template +

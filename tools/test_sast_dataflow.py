@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""The vendored opengrep taint rules: which sources reach the command sink."""
+"""The inert copy of the fleet python ruleset: which sources reach the command sink."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-RULES = Path(__file__).resolve().parent.parent / "template" / "rules" / "sast" / "dataflow.yml"
+RULES = Path(__file__).resolve().parent.parent / "template" / "rules" / "sast" / "fleet-python.yml"
 CMD_RULE = "forge-taint-command-injection"
 SEMGREP = "semgrep==1.183.0"
 

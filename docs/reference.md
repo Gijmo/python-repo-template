@@ -34,7 +34,7 @@ Defined in `copier.yml`. Computed answers (`when: false`) are never asked.
 | Path under `template/` | Rendered when |
 |---|---|
 | `pyproject.toml.jinja`, `README.md.jinja`, `CONTRIBUTING.md.jinja`, `LICENSE.jinja`, `catalog-info.yaml.jinja`, `mkdocs.yml.jinja`, `docs/index.md.jinja` | always |
-| `justfile`, `cliff.toml`, `.editorconfig`, `.python-version`, `.gitignore`, `cosign.pub`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `LICENSES/`, `.github/`, `rules/sast/dataflow.yml` | always |
+| `justfile`, `cliff.toml`, `.editorconfig`, `.python-version`, `.gitignore`, `cosign.pub`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `LICENSES/`, `.github/`, `rules/sast/fleet-python.yml`, `ruff.toml` (inert copies of the CI rulesets) | always |
 | `.dockerignore` | `variant == 'star'` |
 | `src/<package>/__init__.py` and `tests/` (`conftest.py`, `test_network_guard.py`, `__init__.py`, `test_smoke.py` unless `is_sdk`) | `not tooling_only` |
 | `src/<package>/settings.py`, `health.py` | `runs_process and not is_sdk` |

@@ -20,6 +20,10 @@ parse = ["**/*.toml", "**/*.json"]
 # somebody re-adding it — which is exactly the event worth reddening a case.
 # Whole-directory, not per-file: a new workflow nobody thought to list here
 # would otherwise arrive unnoticed.
+#
+# EVERY CASE PINS THE INERT CI-CONFIG COPIES PRESENT (rules/sast/fleet-python.yml,
+# ruff.toml: foundry-tools `rulesets emit` output, header-marked, informational
+# only) and the retired hand-kept dataflow.yml and speckit stage files ABSENT.
 
 [[case]]
 # A STAR: a service. The whole service skeleton is born with it: the op-contract
@@ -27,7 +31,7 @@ parse = ["**/*.toml", "**/*.json"]
 # server when `mcp` is true.
 name = "star"
 answers = { project_name = "Gate Py", variant = "star", mcp = true }
-present = [
+present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
@@ -47,7 +51,7 @@ present = [
   "tests/conftest.py",
   "tests/test_network_guard.py",
 ]
-absent = [".forgejo", "src/gate_py/__main__.py"]
+absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo", "src/gate_py/__main__.py"]
 
 [[case]]
 # A STAR WITHOUT MCP still has the whole skeleton (heartbeat, health, settings,
@@ -58,7 +62,7 @@ absent = [".forgejo", "src/gate_py/__main__.py"]
 # block in settings.py.jinja.
 name = "star-no-mcp"
 answers = { project_name = "Gate Py", variant = "star", mcp = false }
-present = [
+present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
@@ -70,7 +74,7 @@ present = [
   "src/gate_py/oneiroi.py",
   "tests/test_smoke.py",
 ]
-absent = [".forgejo", "src/gate_py/server.py"]
+absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo", "src/gate_py/server.py"]
 
 [[case]]
 # `variant: library` MEANS A DISTRIBUTION, NOT A SERVICE (Rob's ruling,
@@ -83,7 +87,7 @@ absent = [".forgejo", "src/gate_py/server.py"]
 # bug: a library does not run a heartbeat.)
 name = "library"
 answers = { project_name = "Gate Py", variant = "library", mcp = false }
-present = [
+present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
@@ -94,7 +98,7 @@ present = [
   "tests/conftest.py",              # the guard is not a star-only thing
   "tests/test_network_guard.py",
 ]
-absent = [
+absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   "src/gate_py/settings.py",
   "src/gate_py/health.py",
@@ -113,7 +117,7 @@ absent = [
 # nothing imports, so they do not render.
 name = "library-mcp"
 answers = { project_name = "Gate Py", variant = "library", mcp = true }
-present = [
+present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
@@ -124,7 +128,7 @@ present = [
   "src/gate_py/heartbeat.py",
   "tests/test_smoke.py",
 ]
-absent = [
+absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   ".dockerignore",
   "src/gate_py/observability.py",
@@ -140,7 +144,7 @@ absent = [
 # the jinja reds here instead of shipping into the SDK's own manifest.
 name = "is-sdk"
 answers = { project_name = "Gate Py", variant = "library", mcp = false, is_sdk = true }
-present = [
+present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
@@ -155,7 +159,7 @@ present = [
   # heartbeat runner on its next update.
   "src/gate_py/heartbeat.py",
 ]
-absent = [
+absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   ".dockerignore",
   # A STAR'S STUB OF THE OP-CONTRACT IS CIRCULAR IN THE REPO THAT PROVIDES IT:
@@ -178,8 +182,8 @@ absent = [
 # imports forge_testkit) and __init__.py go with them.
 name = "tooling-only"
 answers = { project_name = "Gate Py", variant = "binary", mcp = false, tooling_only = true }
-present = ["catalog-info.yaml", ".gitignore", "pyproject.toml", ".python-version"]
-absent = [
+present = ["rules/sast/fleet-python.yml", "ruff.toml", "catalog-info.yaml", ".gitignore", "pyproject.toml", ".python-version"]
+absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   "src",
   "tests",
@@ -197,8 +201,8 @@ absent = [
 [[case]]
 name = "sovereign-db"
 answers = { project_name = "Gate Py", mcp = true, sovereign_database = true }
-present = ["catalog-info.yaml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
-absent = [".forgejo"]
+present = ["rules/sast/fleet-python.yml", "ruff.toml", "catalog-info.yaml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
+absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo"]
 
 # THE TWO MUTATION CASES ARE GONE, AND THEIR ABSENCE IS THE FINDING.
 # `no-mutation-gate-by-default` and `mutation-gate-when-declared` (Test
