@@ -152,11 +152,9 @@ trusting a template edit — `mcp`, `sovereign_database`, and
 The `_tasks` pipeline in `copier.yml` (what runs on a real `copier copy`,
 in order): normalize `.copier-answers.yml`'s trailing newline → `git init`
 → add `origin` (Forgejo) + `github` (mirror) remotes → `uv sync --extra dev`
-→ `uv lock` (also runs on `update`, unconditionally)
-→ `specify init --here --force --integration claude
---script sh --ignore-agent-tools` (spec-kit scaffold) → `specify extension
-disable agent-context` → `specify
-preset resolve speckit.plan` (verification step). A failure anywhere rolls
+→ `uv lock` (also runs on `update`, unconditionally). No spec-kit task:
+spec-kit is a per-repo opt-in through Backstage's forge-enable-speckit. A
+failure anywhere rolls
 back the whole stamp (copier task semantics) — no half-scaffolded repo is
 left behind.
 
@@ -178,11 +176,6 @@ left behind.
 - **The rendered README (`template/README.md.jinja`) legitimately contains
   Jinja placeholders** — per the task framing for this doc, those are
   intentional and must stay unresolved; do not "fix" them.
-- **`specify init` is a hard dependency of `_tasks`.**
-  `specify` (spec-kit CLI) must be on `PATH` for a real `copier copy` to complete.
-  It is not available inside a template-repo-only checkout — this is why
-  template validation renders-and-inspects rather than running the full
-  live `_tasks` pipeline unless you actually have those tools installed.
 - **Governance is deliberately NOT in this repo.** There is no `AGENTS.md`
   or `.claude/` here — by design (see Overview). Don't add one; the
   generated repo carries none either: its sessions load the ~/Forge
