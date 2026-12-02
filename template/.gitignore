@@ -49,11 +49,11 @@ CLAUDE.md
 # Agent worktrees — ephemeral isolation scratch from Agent(isolation: worktree)
 .claude/worktrees/
 
-# spec-kit's surface: the foundry-stocks speckit copier layer. spec-kit is a
-# per-repo opt-in: Backstage's forge-enable-speckit commits the layer in a repo
-# that takes it and removes this line, keeping only `.specify/feature.json`
-# ignored. Until then the layer lives only in checkouts.
-.specify/
+# `.specify/` is not ignored: nothing lays it into a checkout any more, and a repo
+# that opts into spec-kit (Backstage's forge-enable-speckit) commits the
+# foundry-stocks speckit layer there. Only spec-kit's per-checkout feature
+# pointer stays out.
+.specify/feature.json
 
 # Agent session locks. .claude/hooks/agent_lock.py writes .agent-locks/<session>.json
 # at SessionStart and unlinks it at SessionEnd; a dead pid's lock is reaped on the
