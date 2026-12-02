@@ -8,7 +8,7 @@ parse = ["**/*.toml", "**/*.json"]
 # The file-set variance is `variant` (a library is a distribution and renders no
 # service skeleton), `mcp` (server.py) and `tooling_only` (no src/tests at all).
 # A star is the container ignore-file's gate. The remaining answers
-# (`sovereign_database`, `core_backed`) change CONTENT ONLY — same file list,
+# (`sovereign_database`) change CONTENT ONLY — same file list,
 # different pyproject.toml — which is exactly why they still get cases: tier 2
 # parses what they render, so an unquoted or malformed branch in the pyproject
 # jinja is caught rather than shipped into the next star.
@@ -197,12 +197,6 @@ absent = [
 [[case]]
 name = "sovereign-db"
 answers = { project_name = "Gate Py", mcp = true, sovereign_database = true }
-present = ["catalog-info.yaml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
-absent = [".forgejo"]
-
-[[case]]
-name = "core-backed"
-answers = { project_name = "Gate Py", mcp = true, core_backed = true }
 present = ["catalog-info.yaml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
 absent = [".forgejo"]
 

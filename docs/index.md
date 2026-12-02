@@ -29,7 +29,7 @@ cd my-new-service
 copier update
 ```
 
-An update adds files the repo never had. It rewrites nothing else: every rendered path is in `_skip_if_exists`, so changes to existing files reach a star only through a versioned [migration](architecture.md#migrations).
+An update adds files the repo never had. It rewrites nothing else: every rendered path is in `_skip_if_exists`, so changes to existing files reach a star only through a fleet sweep.
 
 ## What a stamped repo contains
 

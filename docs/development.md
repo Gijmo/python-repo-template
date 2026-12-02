@@ -28,13 +28,13 @@ copier copy --trust . /tmp/smoke-test --data project_name="Smoke Test" --default
 cd /tmp/smoke-test && uv sync --extra dev && uv run pytest
 ```
 
-Re-render with each answer combination that your edit touches (`variant`, `mcp`, `core_backed`, `sovereign_database`, `tooling_only`).
+Re-render with each answer combination that your edit touches (`variant`, `mcp`, `sovereign_database`, `tooling_only`).
 
 ## Changing the template
 
 - A new rendered file that stars own after birth goes in `_skip_if_exists` in `copier.yml`.
-- A change that existing stars must take needs a `_migrations` entry with a version and a spec in `migrations/`, run through `tools/copier_migrate.py`.
-- Changing `template/.gitignore` means editing `gitignore.rules`, rewrapping, and adding a migration that re-runs `managed-block`.
+- A change that existing stars must take to a skipped file goes out as a fleet sweep, one pull per repo. The template carries no migrations.
+- Changing `template/.gitignore` means editing `gitignore.rules` and rewrapping (`test_gitignore_sync.py` fails on drift).
 
 ## Commits and landing
 

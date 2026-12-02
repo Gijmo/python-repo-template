@@ -95,17 +95,13 @@ _skip_if_exists:
   # build backend into a working project. The seam was not neutral-but-unguarded;
   # it was actively pointed at a repo it would damage.
   #
-  # HOW THE TEMPLATE STILL DELIVERS, the same way the other four do: a change to
-  # this file that consumers need gets a VERSIONED `_migrations` entry patching
-  # the specific keys. That is what migrations are for — it runs after the diff
-  # and it states its intent, where a merge guesses silently. The v0.34.0 entry
-  # at the bottom of this file is the worked example, and note that it used "the
-  # pyproject seam" to carry `pre-commit>=3.5`; from this version on that kind of
-  # delivery is the migration's job, not the merge's.
+  # HOW THE TEMPLATE STILL DELIVERS: the template carries no `_migrations`. A
+  # change to this file that consumers need goes out as a fleet sweep, one pull
+  # per repo, which states its intent where a merge guesses silently.
   #
   # Copier issue #2486 is this exact dilemma and is still OPEN upstream —
   # overwrite eats the project's content, skip withholds the template's
-  # improvements, and there is no per-key ownership. Skip plus migrations is the
+  # improvements, and there is no per-key ownership. Skip plus a sweep is the
   # half that fails loudly.
   #
   # IF A DETECTOR COMES BACK, this can be reopened — but on the evidence it
@@ -142,9 +138,7 @@ _skip_if_exists:
   # `just check` and hooks/pre-push a no-op (foundry-stocks v0.170.0: the
   # pull's gate Job grades a push), tracked one-liners
   # foundry-stocks' copier task renders and points core.hooksPath at. A star
-  # born before this keeps its copy until the migration at the foot of this
-  # file deletes it (byte-identical to a rendering this template shipped, or it
-  # is left alone); a star born after never gets one.
+  # born after never gets one; the v0.34.0 migration that retired it is gone too.
   - .github/**
   - rules/**
   - cosign.pub
@@ -278,11 +272,6 @@ mcp:
   help: "FastMCP service shape (server.py, mcp[cli])."
   default: true
 
-core_backed:
-  type: bool
-  help: "Builds FROM mnemosyne-core-base (baked core + schema). For constellation stars."
-  default: false
-
 # The born-with oneiroi.py emission stub ships to every star by default. A star
 # that OUTGROWS the stub into its own oneiroi package (mnemosyne — the dream
 # engine lives at src/<pkg>/oneiroi/) must set this false: the regenerated stub
@@ -295,18 +284,6 @@ oneiroi_stub:
   default: true
   when: "{{ mcp }}"
 
-core_base_tag:
-  type: str
-  help: "mnemosyne-core-base IMAGE tag (the baked private schema, e.g. v0.1.0)"
-  default: v0.1.0
-  when: "{{ mcp and core_backed }}"
-
-core_version:
-  type: str
-  help: "mnemosyne-core git tag for the uv pin (the core package, e.g. v0.2.0)"
-  default: v0.2.0
-  when: "{{ mcp and core_backed }}"
-
 # --- Sovereign store (chaos pattern) ----------------------------------------
 # A sovereign star OWNS its database (no shared tables across stars): an own-DB
 # service on a private network, the app internal-only (no host port), the DB
@@ -316,8 +293,6 @@ sovereign_database:
   type: bool
   help: "Constellation star owns its own sovereign database (chaos pattern)?"
   default: false
-  # Independent of core_backed: a standalone (non-core-backed) star can still own
-  # a sovereign DB (e.g. terpsichore — redpanda-free, but holds terpsichore-db).
   when: "{{ mcp }}"
 
 db_kind:
@@ -373,142 +348,22 @@ author_name:
 year:
   type: int
   help: Copyright year
-  default: 2026
+  default: "{{ '%Y' | strftime }}"
 
-# --- Star manifest (constellation) ------------------------------------------
-# star.toml is NO LONGER stamped by copier (template/star.toml.jinja retired):
-# hephaestus's derivation is its sole author (the derived port/image/interface
-# keys are authoritative, and copier can't derive a port). These answers remain
-# as identity inputs some other template files read; hephaestus re-authors
-# star.toml on strike + reconciles it on anneal. The admission gate still
-# reads the resulting star.toml at PR time — it runs in the door's lane now,
-# not in a workflow file this template pours.
-
-charter:
-  type: str
-  help: "The star's single-responsibility charter (<= 100 chars) — the SRP gate"
-  default: "{{ description }}"
-
-cluster:
-  type: str
-  help: Constellation cluster this star belongs to
-  default: pantheon
-
+# --- Star identity -----------------------------------------------------------
+# star.toml is NOT stamped by copier; hephaestus's derivation is its sole author.
+# star_namespace is recorded for the star's own code to read.
 star_namespace:
   type: str
   help: "Sovereign namespace this star owns (no shared tables across stars)"
   default: "{{ package_name }}"
 
-substrate_kind:
-  type: str
-  help: "Deployment substrate kind (container | pod | ...) — the Candidacy litmus"
-  default: container
 
-interstellar:
-  type: bool
-  help: "Produces/consumes Kafka events? Adds async = [\"kafka\"] to the manifest."
-  default: false
 
 # Setup tasks. Most are init-only (gated to copy), EXCEPT `uv lock`, which also
 # runs on `copier update` so a template pyproject change never leaves a stale
 # lock. copy leaves a ready git repo with a synced env + installed hooks.
 _tasks:
-  # Stamp SPDX/REUSE copyright headers on the star's OWN source that predates the
-  # ruff CPY001 requirement (template v0.16.2+), so a reconcile lands green.
-  # Inline python, NOT `reuse`: the anneal runs copier under git_env() (which
-  # breaks a task's `git ls-files` -> "fatal: not a git repository") AND its uvx
-  # cache lacks reuse's charset-normalizer extra (reuse crashes NoEncodingModule)
-  # -- reuse was inert in the anneal on both v0.18.2 and v0.18.3. This stamp is
-  # git-blind + dependency-free: prepend the fixed header to every .py missing it
-  # (after a shebang; skipping .venv/.git/__pycache__), idempotent. UPDATE-only --
-  # a fresh strike renders already-stamped template files.
-  #
-  # A trailing `|| true` used to sit on this task with no stated reason -- it
-  # was swallowing EVERY failure mode alike, including a genuine bug in this
-  # script. The one real, expected failure is a stray non-UTF-8 .py file
-  # somewhere in the star's tree (a fixture, a vendored blob): that one file is
-  # now skipped with a printed reason and the sweep continues, instead of either
-  # aborting the whole update over an unrelated file or hiding a real crash.
-  # Block scalar (not a one-line `-c`) so the per-file try/except can exist at
-  # all; no more chr(58)/chr(32) colon-escaping needed either, since a literal
-  # block YAML scalar doesn't choke on `: ` the way a plain scalar did.
-  - command: |
-      python3 - <<'STAMP'
-      import pathlib
-
-      H = "# SPDX-FileCopyrightText: 2026 Rob Fischer\n#\n# SPDX-License-Identifier: Apache-2.0\n\n"
-      for p in pathlib.Path(".").rglob("*.py"):
-          if {".venv", ".git", "__pycache__"} & set(p.parts):
-              continue
-          try:
-              t = p.read_text(encoding="utf-8")
-          except (UnicodeDecodeError, OSError) as e:
-              print(f"SPDX stamp: skipping {p} ({e})")
-              continue
-          if "SPDX-FileCopyrightText" in t:
-              continue
-          cut = t.index("\n") + 1 if t.startswith("#!") else 0
-          p.write_text(t[:cut] + H + t[cut:], encoding="utf-8")
-      STAMP
-    when: "{{ _copier_operation == 'update' }}"
-  # Ensure ruff's flake8-copyright notice-rgx ACCEPTS the SPDX form. The stanza
-  # ships in pyproject.toml.jinja, but a star that skipped the v0.16.2 template
-  # version never received it through the 3-way merge, so CPY001 rejects even a
-  # correctly-stamped header. Append it iff absent (idempotent; [0-9]{4} == the
-  # template's \d{4}, spelt without a backslash to survive YAML->shell->python).
-  - command: python -c "import pathlib; p=pathlib.Path('pyproject.toml'); t=p.read_text(encoding='utf-8'); s='[tool.ruff.lint.flake8-copyright]'; body=s+chr(10)+'notice-rgx = '+chr(39)+'(?i)SPDX-FileCopyrightText:.*[0-9]{4}'+chr(39)+chr(10); p.write_text(t if s in t else t.rstrip()+chr(10)+chr(10)+body, encoding='utf-8')"
-    # `not tooling_only`: that render carries no ruff lint tables, only
-    # [tool.ruff] line-length (the gate passes its own ruleset), so this would
-    # append a lone orphan table to the star's pyproject on every update.
-    when: "{{ _copier_operation == 'update' and not tooling_only }}"
-  # THE FLAME C4 RELOCATION IS GONE, and so is what it relocated to. It moved
-  # `infra/terraform.tfvars` to `{star}.tfvars` at root on update, explaining itself
-  # as "rob/infra harvests it as catalog/{star}.tfvars". IT DOES NOT, and has not
-  # for weeks — rob/infra's own Makefile records both deaths: the
-  # catalog/<star>.tfvars -> stacks/services generator went on 2026-08-08, and
-  # OPENTOFU ITSELF went on 2026-09-07 with the roots, fleet-facts/, modules/fleet
-  # and the three deploy lanes. Neither catalog/ nor stacks/services/ exists, and
-  # infra/.gitignore carries `*.tfvars` so a tfvars was never tracked there at all.
-  # Every star deploys from a compose spec in rob/nas01-stacks. Rob's ruling
-  # 2026-09-28: tfvars should be gone.
-  #
-  # This template renders no tfvars of its own (measured: no path under template/
-  # matches), so removing the move removes the last live mention. The note is worth
-  # more than the task was: the next reader who finds a `{star}.tfvars` at a star's
-  # root learns where its consumer went instead of assuming one exists.
-  # `--ignore-unmatch` is git rm's OWN no-op-when-absent guard -- that already
-  # covers "a migrated star has nothing left to remove"; a trailing `|| true`
-  # on top of it added nothing but a way to hide a real `git rm` failure (not a
-  # git repo, index lock, permission denied). Removed the file, not the flag.
-  # compose.yaml and infra/ are RETIRED by this update — the deploy spec lives in
-  # rob/nas01-stacks now, not in a tfvars one task above (see the note there). THE
-  # REMOVAL STAYS: retiring the tree is still right, and it is the half of Flame C4
-  # that was never about tfvars. Removal is per-path and conditional, because
-  # the three obvious spellings are each wrong in a different way -- and all
-  # three shipped across these four templates at once, which is what prompted
-  # reconciling them:
-  #   * `git rm -r --ignore-unmatch` alone is ALL-OR-NOTHING across its
-  #     pathspecs. MEASURED (rust-repo-template, 2026-08-18): it exits 1 and
-  #     removes NEITHER path when just one of them carries a local
-  #     modification, so a star with edits under infra/ hard-fails its whole
-  #     copier update.
-  #   * `-f` makes the removal real, but FORCE-DELETES those operator edits.
-  #   * `|| true` / `|| echo` swallow the refusal, so "the removals land" was
-  #     hoped for rather than guaranteed, and nothing said which files survived.
-  # So: loop per path, skip one that is absent, remove one that is clean, and
-  # REFUSE one carrying local changes -- loudly and by name, without failing the
-  # update. Verified on all four paths (absent / clean / dirty / not-a-repo);
-  # in the dirty case the clean sibling is still removed and the dirty one named.
-  # Spelled with `if`, never `|| exit 0`: a swallow is exactly what this task is
-  # being rewritten to stop doing, and the stop-justifications gate scans this
-  # file -- it caught the first draft of this very command.
-  - command: >-
-      bash -c 'if git rev-parse --show-toplevel >/dev/null 2>&1; then
-      for p in compose.yaml infra; do if [ -e "$p" ]; then
-      if [ -n "$(git status --porcelain -- "$p")" ]; then
-      echo "copier: $p has local changes - NOT removed (retired by this update). Review, then: git rm -r $p" >&2;
-      else git rm -r --quiet --ignore-unmatch "$p"; fi; fi; done; fi'
-    when: "{{ _copier_operation == 'update' and mcp }}"
   - command: git init -q
     when: "{{ _copier_operation == 'copy' }}"
   # ORIGIN IS THE OUREA DOOR (git.notusmi.com), the authoritative git-remote
@@ -567,7 +422,7 @@ _tasks:
   # five `.specify/` override files it finds and rewrites `speckit-plan/SKILL.md` —
   # from core or from the override, depending on state the strike does not control
   # (both measured on 0.12.18) — which is why the re-lay task follows.
-  - command: specify init --here --force --integration claude --script ps --ignore-agent-tools
+  - command: specify init --here --force --integration claude --script sh --ignore-agent-tools
     when: "{{ _copier_operation == 'copy' }}"
   # Keep spec-kit's agent-context (the <!-- SPECKIT --> markers) from writing a repo
   # CLAUDE.md: the repo carries none, and its sessions load the ~/Forge
@@ -618,194 +473,8 @@ _tasks:
   # spec-kit's core one (measured 0.12.18) — check the file that actually runs.
   - command: grep -q 'authoritative design substrate' .claude/skills/speckit-plan/SKILL.md
     when: "{{ _copier_operation == 'copy' }}"
-  # THE .gitignore MERGE — go-repo-template#7, ported (hephaestus#8150). Runs
-  # LAST, after every other task has laid down the surfaces these rules are
-  # about (.specify/ from `specify init`, .claude/ from spec-kit).
-  #
-  # `.gitignore` has two writers and neither is wrong: conform's birth seed, and
-  # this template's rules. `_skip_if_exists` lets the seed win (see the note on
-  # the list above), so without this task a cast-born star never gets the rules
-  # — measured on glaucus and proteus, the first two stars born through cast,
-  # which each staged ~20 .specify files on their first commit.
-  #
-  # A managed block composes them. Everything OUTSIDE the markers is the repo's
-  # and is never read or moved; everything inside is this template's and is
-  # replaced wholesale, so a rules change reaches a star as a clean diff.
-  # `_copier_conf.src_path` is the template clone, so the block is always the
-  # rules this version ships — no second copy to drift.
-  #
-  # A SEEDLESS copy (a plain `copier copy` with no conform seed) renders
-  # template/.gitignore itself, because `_skip_if_exists` only skips a file that
-  # is already there. The whole file is then this template's rules, so it
-  # becomes the block instead of gaining a second copy of itself. A file already
-  # doubled that way loses the copy above its block on the next run
-  # (go-repo-template#9311). Cast always seeds, so no cast-born star was hit.
-  #
-  # CHANGING gitignore.rules? Mirror it into template/.gitignore
-  # (`pytest test_gitignore_sync.py` fails on drift). This task carries it to
-  # NEW stars only. Born stars need a bumped `_migrations` entry — copy the
-  # newest gitignore one (v0.39.1) at the bottom of this file and change its version.
-  - command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", managed-block, .gitignore, --rules, "{{ _copier_conf.src_path }}/gitignore.rules", --name, python-repo-template]
-    when: "{{ _copier_operation == 'copy' }}"
 
-# ONE-OFF SWEEP for v0.20.2: carry the fixed release recipe to stars already born.
-#
-# `justfile` is in `_skip_if_exists` above, so `copier update` will not deliver
-# this — a versioned migration is the mechanism for exactly that case. It runs at
-# the `after` stage, once copier has reapplied its diff, which is why a `_task`
-# cannot do it: tasks run BEFORE that.
-#
-# The recipe shipped two defects (rob/python-repo-template#3143): it tagged
-# without moving the version literal, and its own documented invocation
-# `just release EXECUTE=1` silently dry-ran, because just reads NAME=value as a
-# variable assignment and the recipe PARAMETER kept its "0" default.
-#
-# TWO ACCEPTED PRIOR SHAPES, not one. v0.20.1 fixed the recipe but left one
-# header line still saying "pass EXECUTE=1" — contradicting the corrected note
-# below it in the same block. A star that already updated to v0.20.1 therefore
-# holds neither the original nor the final text, and a single-variant sweep
-# would skip it and report it as hand-modified. Both are matched; both land on
-# the same corrected block.
-#
-# EXACT-MATCH, NEVER A GUESS. A star whose recipe matches neither shape is
-# REPORTED and LEFT ALONE — this file's standard is that "a merge silently
-# guesses", and clobbering a local edit would be that sin in a new coat.
-#
-# EVERY ENTRY BELOW RUNS ONE COMMITTED COMMAND, AS ARGV (Rob's atom law: no
-# inline code in YAML). That command is tools/copier_migrate.py, read from the
-# template clone (`_copier_conf.src_path`) at the version being updated to, and
-# tested by tools/test_copier_migrate*.py in this repo's gate. The same file is
-# vendored, byte for byte, in go-, rust- and frontend-repo-template (a template
-# cannot import across repos); test_copier_migrate_core.py pins its sha256, so a
-# lone edit fails there. Each migration's
-# payload is a JSON file under migrations/ — data, not code — so blocks carrying
-# `{{EXECUTE}}` or `{{just_executable()}}` need no base64 armour: Jinja renders
-# the argv, never the payload. Until 2026-10-24 each entry was an inline
-# `python3 - <<'SWEEP'` heredoc with base64 blocks; the specs here are those
-# blocks, decoded byte for byte. New migration: add a spec, add one argv entry.
-_migrations:
-
-  # v0.44.2 - sys.argv LEAVES THE COMMAND-INJECTION SOURCES. rules/** is
-  # `_skip_if_exists`, so the template edit alone reaches only new stars. Whoever
-  # sets argv already runs the process at its own privilege (confused deputy:
-  # no authority gap), and argv -> subprocess fired 5/5 false positives on
-  # cerberus/probes/. The path-traversal rule already dropped argv (508ac54).
-  # `swap` is exact-match on the one source block, unchanged since the rules
-  # file was vendored (v0.3.0, checked against every revision): a star that
-  # edited that rule is named and left alone. The explanatory comments added
-  # above the block ride along inside it; the file-header comment is not swept
-  # (a star's header keeps saying argv is a source in three rules; harmless).
-  # SSRF and SQLi keep argv: no evidence yet either way, a separate change.
-  - version: v0.44.2
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", swap, rules/sast/dataflow.yml, --spec, "{{ _copier_conf.src_path }}/migrations/v0.44.2-sast-argv.json"]
-
-  # CA F18, 2026-09-19 — PRE-COMMIT LEAVES THE STARS ALREADY BORN. Nothing has
-  # run .pre-commit-config.yaml since F15 (hooks/pre-commit is `just check`,
-  # hooks/pre-push is `just gate`, both on the engine), and Rob (2026-09-19):
-  # "I don't want any of this running locally anymore." The template stopped
-  # rendering the file in this version; copier never deletes a star's file, so
-  # this is the delete — GATED ON BYTE-IDENTITY: the file goes only when its
-  # sha256 is one the four templates ever shipped (every rendering in go-,
-  # rust-, python- and frontend-repo-template's history, 83 in all; the file
-  # carried no jinja, so a rendering is a template version, byte for byte).
-  # MEASURED 2026-09-19 across origin/main of the fleet: 43 stars carry a
-  # known rendering and lose the file here; 22 trees carry an edited one or
-  # are not stars and are LEFT ALONE with a note — an edit somebody made is
-  # theirs to retire. The deletion lands as an unstaged change in whoever's
-  # tree runs the update, exactly like every other migration here.
-  #
-  # AND `just lint` BECOMES THE COMMIT STAGE. The recipe was `uv run pre-commit
-  # run …` (two shapes, the v0.25.13 sweep's PRIOR and NEW below); it is
-  # `lint: check` now — the same engine call the commit hook makes. justfile is
-  # `_skip_if_exists`, so this is the sweep that carries it, idempotent as the
-  # others: a justfile already on the new recipe, or on no shape this template
-  # shipped, is left alone.
-  #
-  # `pre-commit>=3.5` leaves the dev deps through the pyproject seam on this
-  # update; the `uv lock` task above refreshes the lock in the same run.
-  - version: v0.34.0
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", retire, .pre-commit-config.yaml, --spec, "{{ _copier_conf.src_path }}/migrations/v0.34.0-pre-commit.json"]
-  - version: v0.34.0
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", swap, justfile, --spec, "{{ _copier_conf.src_path }}/migrations/v0.34.0-lint.json"]
-
-  # ONE-OFF SWEEP for v0.25.13: carry the untracked-file lint fix to stars
-  # already born. Same mechanism, same reasons, same safety rules as the
-  # v0.20.2 sweep below — read that block first; this one only restates what
-  # differs.
-  #
-  # ⚑ WHY A MIGRATION AND NOT JUST THE TEMPLATE EDIT. `justfile` is in
-  # `_skip_if_exists`, so the fix in #86 (v0.25.11) reaches NEWLY GENERATED
-  # repos ONLY. `copier update` does not deliver it and cannot — measured
-  # 2026-08-20 on mnemosyne, which updated v0.25.4 -> v0.25.11, took the
-  # .pre-commit-config.yaml changes, and did NOT take the justfile. The fix had
-  # to be hand-carried there. eris still carries the defect (v0.25.3), and any
-  # Python star born before #86 landed would too.
-  #
-  # DRY-RUN AGAINST THE REAL CONSUMERS before this was written, not after:
-  #   eris       v0.25.3   -> sweeps, file changes
-  #   mnemosyne  v0.25.11  -> no-op, already carries the fix by hand
-  #   vault-mcp            -> NOT AFFECTED. It has no justfile at all; its
-  #                           --all-files runs in CI, where everything is
-  #                           committed by definition, so there is no untracked
-  #                           file to be blind to. The blind spot needs a LOCAL
-  #                           gate. An earlier note of mine claimed otherwise.
-  #
-  # THE DEFECT IT CARRIES. `pre-commit run --all-files` means every file GIT
-  # KNOWS ABOUT, so a newly written module is invisible to lint until it is
-  # staged: `just check` passes green and the commit hook then fails on the
-  # same file for findings the gate just said were not there. It bit mnemosyne
-  # three times in two days — five ruff findings in one new module, a TC003 in
-  # a new eris test, and a D107 in a new module during a later session, all
-  # through a green gate.
-  #
-  # ONE PRIOR SHAPE, not two. The whole history of this recipe is two versions:
-  # the original four-liner, byte-identical across 0818145..2c49000, and the
-  # fixed block from 715df90. Verified by hashing the block at every commit
-  # that touched template/justfile.
-  #
-  # IDEMPOTENT, which matters more here than for v0.20.2: mnemosyne already
-  # carries the fix by hand, so this MUST no-op there rather than double-apply.
-  # The swap verb's "new block already present" guard is what makes that true.
-  #
-  # The payload (migrations/v0.25.13-lint.json) is the `# Format + lint` ..
-  # `# BOTH type checkers` slice of template/justfile at each shipped ref.
-  - version: v0.25.13
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", swap, justfile, --spec, "{{ _copier_conf.src_path }}/migrations/v0.25.13-lint.json"]
-  - version: v0.20.2
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", swap, justfile, --spec, "{{ _copier_conf.src_path }}/migrations/v0.20.2-release.json"]
-
-  # CARRY THE .gitignore RULES TO STARS ALREADY BORN — go-repo-template#7,
-  # ported. The task above fires on `copy` only, and `.gitignore` is in
-  # `_skip_if_exists`, so `copier update` will not deliver the rules either; a
-  # versioned `after`-stage migration is this file's mechanism for a skipped
-  # path, same as the justfile sweeps above. Same payload as the copy task,
-  # deliberately — one merge, two entry points.
-  - version: v0.32.0
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", managed-block, .gitignore, --rules, "{{ _copier_conf.src_path }}/gitignore.rules", --name, python-repo-template, --note, ".specify/ or .claude/ already TRACKED? a rule does not evict", --note, "what is in the index - `git rm -r --cached .specify .claude`"]
-
-  # RE-DELIVER THE .gitignore BLOCK — the v0.32.0 migration only reaches stars born
-  # before v0.32.0. F5a then changed the rules (`*.log` added where it was missing;
-  # a line reworded) without a new migration, so every star already past v0.32.0 kept
-  # the old block. Same payload as the v0.32.0 entry, deliberately: the merge replaces
-  # the managed block in place and reports "already current" when nothing changed.
-  - version: v0.39.1
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", managed-block, .gitignore, --rules, "{{ _copier_conf.src_path }}/gitignore.rules", --name, python-repo-template, --note, ".specify/ or .claude/ already TRACKED? a rule does not evict", --note, "what is in the index - `git rm -r --cached .specify .claude`"]
-
-# 2026-11-20 — FLEET-COSIGN-1 LEAVES THE STARS ALREADY BORN. Infisical (the KMS
-# that held fleet-cosign-1) was removed from the cluster, fleet image signing
-# moved to fleet-cosign-2 on OpenBao transit, and this template has shipped
-# fleet-cosign-2 since its last release. cosign.pub is in `_skip_if_exists`, so
-# `copier update` never reaches a born star's copy; this does. GATED ON
-# BYTE-IDENTITY: the file is rewritten only when its sha256 is fleet-cosign-1's
-# one rendering (SPKI 1c215ecb6c75bfe3); an edited or different key is named and
-# left alone. The payload is migrations/v0.45.0-cosign-pub.json.
-  - version: v0.45.0
-    when: "{{ _stage == 'after' }}"
-    command: [python3, "{{ _copier_conf.src_path }}/tools/copier_migrate.py", replace, cosign.pub, --spec, "{{ _copier_conf.src_path }}/migrations/v0.45.0-cosign-pub.json"]
+# .gitignore: gitignore.rules is the source, and template/.gitignore is OPEN +
+# rules + CLOSE (`pytest test_gitignore_sync.py` fails on drift). A fresh copy
+# lays the wrapped file whole. The file is in `_skip_if_exists`, so neither an
+# update nor a copy over an existing .gitignore touches it.

@@ -24,6 +24,5 @@ Secrets: none. `cosign.pub` is a public key.
 | "Interactive session required" | A seeded file collides with a rendered one that is not in `_skip_if_exists` | Add the rendered path to `_skip_if_exists`. |
 | Whole stamp vanishes | A task failed; copier rolls back | Read the failing task's output and rerun. |
 | `uv sync --locked` fails in a star after update | Stale `uv.lock` | The `uv lock` task ran before; rerun `uv lock` and commit. |
-| A star missed a template change | Existing files are skipped on update | Ship a versioned `_migrations` entry. |
-| Retired `compose.yaml` or `infra/` stays after update | It had local changes | Review, then `git rm -r` it as the message says. |
+| A star missed a template change | Existing files are skipped on update | Sweep the fleet, one pull per repo. |
 | `.specify/` or `.claude/` already tracked | Ignore rules do not evict tracked files | `git rm -r --cached .specify .claude`. |

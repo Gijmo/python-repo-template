@@ -76,9 +76,6 @@ dependencies = [
     # different versions. Renovate bumps this; server.py configures allowed_hosts.
     "mcp[cli]~=1.28.1",
 {%- endif %}
-{%- if core_backed %}
-    "mnemosyne-core>=0.2.0",
-{%- endif %}
 ]
 
 [project.urls]
@@ -291,9 +288,8 @@ branch = true
 
 # The fleet's own PyPI — devpi's `fleet/prod` at packages.notusmi.com since
 # 2026-09-18 (infra packages.yaml, master-plan "Transparent Cache — Nexus
-# Retired") — serves the names only this fleet publishes (forge-testkit, and
-# mnemosyne-core for a core-backed star). The op-contract no longer comes from
-# it: the stellar_core SDK retired on 2026-10-18 and health.py / heartbeat.py
+# Retired") — serves the names only this fleet publishes (forge-testkit). The
+# op-contract no longer comes from it: the stellar_core SDK retired on 2026-10-18 and health.py / heartbeat.py
 # carry their own {live, ready, metrics} shape.
 #
 # AN EXTRA INDEX, NEVER A MERGE WITH pypi.org, deliberately: a merged index
@@ -316,10 +312,4 @@ explicit = true
 # failure that resolved internal `pontus` to a public Flask/S3 package of the
 # same name. Index pins are per-project and are NOT inherited from a dependency.
 forge-testkit = { index = "fleet" }
-{%- if core_backed %}
-# Core is the public git pin (the #1300 standard); the base image bakes the
-# private schema. For local co-dev against an adjacent checkout, override with
-# `uv pip install -e ../mnemosyne_core` after `uv sync`.
-mnemosyne-core = { git = "https://github.com/robfischer1/mnemosyne_core.git", tag = "{{ core_version }}" }
-{%- endif %}
 {%- endif %}
