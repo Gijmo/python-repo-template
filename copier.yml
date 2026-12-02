@@ -132,13 +132,11 @@ _skip_if_exists:
   - .editorconfig
   - .python-version
   - .dockerignore
-  # .pre-commit-config.yaml is NOT here because it is GONE (CA F18, 2026-09-19).
-  # It was copier's, create AND update, from 2026-08-16 — the one rendered file
-  # an update rewrote — and nothing has run it since F15: hooks/pre-commit is
-  # `just check` and hooks/pre-push a no-op (foundry-stocks v0.170.0: the
-  # pull's gate Job grades a push), tracked one-liners
-  # foundry-stocks' copier task renders and points core.hooksPath at. A star
-  # born after never gets one; the v0.34.0 migration that retired it is gone too.
+  # .pre-commit-config.yaml is NOT here: it is gone (CA F18, 2026-09-19), and
+  # the fleet carries no git hooks (lovelace90-030).
+  # rules/** is the star's own additions to the fleet's SAST scan, plus the
+  # inert copy rules/sast/fleet-python.yml. CI runs foundry-tools' embedded
+  # ruleset whatever the copy says.
   - .github/**
   - rules/**
   - cosign.pub
