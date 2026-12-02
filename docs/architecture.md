@@ -17,7 +17,7 @@ flowchart LR
   Q[answers] --> C[copier]
   T[template/] --> C
   C -->|render| R[new repo]
-  C -->|_tasks| X[git init, remotes, uv sync, foundry-stocks, specify]
+  C -->|_tasks| X[git init, remotes, uv sync, uv lock]
   X --> R
 ```
 
@@ -39,8 +39,6 @@ flowchart LR
 | `git init`, set `origin` (`https://git.notusmi.com/<service_name>.git`) and `github` remotes | copy |
 | `uv sync --extra dev` | copy |
 | `uv lock` (so `uv sync --locked` in the gate never meets a stale lock) | both |
-| `copier copy` of `foundry-stocks` over the stamp (governance layer) | copy |
-| `specify init`, disable `agent-context`, re-lay the plan skill, `specify preset resolve speckit.plan`, grep check | copy |
 
 `.gitignore` is in `_skip_if_exists`. Removing it from the list makes copier die with "Interactive session required" on a seeded tree. `template/.gitignore` is `gitignore.rules` already wrapped in `# >>> python-repo-template` and `# <<< python-repo-template <<<` markers, so a fresh copy lays the block whole.
 

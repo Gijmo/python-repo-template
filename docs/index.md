@@ -11,7 +11,7 @@ This repo is the generator, not a service. It has no `pyproject.toml`, no packag
 | System | `python-repo-template` |
 | Runs | Nowhere. It is read by `copier copy` and `copier update` on a developer machine or in the birth flow. |
 | Callers | `backstage_birth` and a person running `copier copy`; every existing Python star through `copier update`. |
-| Calls | `foundry-stocks` (a `copier copy` task lays the AI/governance layer), `git`, `uv`, `specify` (spec-kit), `uvx` |
+| Calls | `git`, `uv` |
 
 ## Quickstart
 
