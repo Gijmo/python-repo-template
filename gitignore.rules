@@ -76,3 +76,16 @@ CLAUDE.md
 
 # Hypothesis' example database, beside the other Python test caches.
 .hypothesis/
+
+# Other agents' local state, beside .playwright-mcp/: the Gemini CLI writes .gemini/.
+.gemini/
+
+# OS litter beside .DS_Store.
+Thumbs.db
+desktop.ini
+
+# MkDocs' build output: `mkdocs build` writes the TechDocs site to site/.
+/site/
+
+# Coverage's XML report, beside .coverage and htmlcov/.
+coverage.xml

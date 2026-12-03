@@ -52,9 +52,6 @@ _skip_if_exists:
   # star-owned: rendered once at birth, then the star's
   - CHANGELOG.md
   - CONTRIBUTING.md
-  - CODE_OF_CONDUCT.md
-  - LICENSE
-  - SECURITY.md
   - src/**
   - tests/**
   # THE SEAM IS CLOSED, 2026-09-30 — pyproject.toml joins the list, last of the
@@ -128,11 +125,9 @@ _skip_if_exists:
   # go-repo-template 2026-09-11 (#7) — the conflict is copier's, not Go's. The
   # rules reach a repo through the MERGE TASK at the end of `_tasks` instead.
   - .gitignore
-  - cliff.toml
   - justfile
   - LICENSES/**
   # foundry conformance: skipped here, clobbered by anneal (C2)
-  - .editorconfig
   - .python-version
   - .dockerignore
   # .pre-commit-config.yaml is NOT here: it is gone (CA F18, 2026-09-19), and
@@ -142,7 +137,6 @@ _skip_if_exists:
   # ruleset whatever the copy says.
   - .github/**
   - rules/**
-  - cosign.pub
   - catalog-info.yaml
   # TechDocs: born once, then the star's
   - mkdocs.yml
