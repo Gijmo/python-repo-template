@@ -11,3 +11,5 @@ Documentation lives in `docs/` and is served by Backstage TechDocs:
 copier copy https://git.notusmi.com/rob/python-repo-template my-new-service
 cd my-new-service && copier update   # later, to take template changes
 ```
+
+<!-- lovelace93-003 proof branch, delete -->
