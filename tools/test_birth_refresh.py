@@ -19,10 +19,10 @@ def test_the_floored_lock_upgrades_under_fourteen_days():
     assert args[:4] == ["lock", "--upgrade", "--exclude-newer", "14 days"]
 
 
-def test_every_fleet_package_is_exempt():
+def test_every_fleet_package_takes_the_one_day_floor():
     args = br.floored_lock_args()
     for name in br.FLEET_PYPI:
-        assert f"{name}=false" in args
+        assert f"{name}=1 days" in args
 
 
 def test_a_render_without_pyproject_is_left_alone(tmp_path):
