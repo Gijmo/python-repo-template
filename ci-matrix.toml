@@ -31,6 +31,9 @@ parse = ["**/*.toml", "**/*.json"]
 # server when `mcp` is true.
 name = "star"
 answers = { project_name = "Gate Py", variant = "star", mcp = true }
+# NEWBORN: foundry-tools template:newborn-* renders this case, runs tools/birth_refresh.py
+# over it (the refresh the Scaffolder birth Job runs) and builds and tests the result.
+newborn = true
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
