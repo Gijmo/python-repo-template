@@ -21,9 +21,9 @@
 [[path]]
 path = "catalog-info.yaml"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "interim: rendered from the answers, then retired into .copier-answers.yml"
+copier = "render"
+agrees = true
+note = "rendered from the catalog answers alone; create-only (_skip_if_exists) while catalog_managed is false, which a repo whose answers predate the questions stays until its backfill; retires into .copier-answers.yml when a Backstage provider reads the answers"
 
 [[path]]
 path = "CHANGELOG.md"

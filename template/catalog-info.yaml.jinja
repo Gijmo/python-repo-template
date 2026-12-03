@@ -1,15 +1,58 @@
-apiVersion: backstage.io/v1alpha1
-kind: Component
+{%- macro q(value) -%}
+"{{ value | string | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\t', '\\t') }}"
+{%- endmacro -%}
+{%- set name = service_name -%}
+# Rendered by copier from the catalog answers in .copier-answers.yml; do not edit
+# by hand. Change an answer there and run `copier update`.
+apiVersion: "backstage.io/v1alpha1"
+kind: "Component"
 metadata:
-  name: {{ service_name | tojson }}
-  description: {{ description | tojson }}
+  name: {{ q(name) }}
+  description: {{ q(description) }}
   annotations:
-    backstage.io/source-location: {{ ("url:https://git.notusmi.com/rob/" ~ service_name) | tojson }}
+    backstage.io/source-location: {{ q(("url:https://git.notusmi.com/" ~ repo_owner ~ "/" ~ name)) }}
     backstage.io/techdocs-ref: "dir:."
+{%- if kubernetes_namespace %}
+    backstage.io/kubernetes-id: {{ q(name) }}
+    backstage.io/kubernetes-namespace: {{ q(kubernetes_namespace) }}
+    backstage.io/kubernetes-label-selector: {{ q(("app=" ~ name)) }}
+{%- endif %}
+{%- if openapi_url %}
+    forge.notusmi.com/openapi: {{ q(openapi_url) }}
+{%- endif %}
+{%- if mcp and verb_prefix %}
+    forge.notusmi.com/verb-prefix: {{ q(verb_prefix) }}
+{%- endif %}
+{%- if system %}
+    forge.notusmi.com/system: {{ q(system) }}
+{%- endif %}
+{%- for key, value in catalog_annotations | dictsort %}
+    {{ q(key) }}: {{ q(value) }}
+{%- endfor %}
   tags:
-    - "python"
+{%- for tag in catalog_tags.split() %}
+    - {{ q(tag) }}
+{%- endfor %}
+{%- if catalog_links %}
+  links:
+{%- for link in catalog_links %}
+    - url: {{ q(link.url) }}
+      title: {{ q(link.title) }}
+{%- endfor %}
+{%- endif %}
 spec:
-  type: {{ ('service' if variant == 'star' else 'library') | tojson }}
-  lifecycle: "experimental"
-  owner: "group:default/rob"
-  system: {{ service_name | tojson }}
+  type: {{ q(component_type) }}
+  lifecycle: {{ q(lifecycle) }}
+  owner: {{ q("group:default/" ~ catalog_owner) }}
+{%- if system %}
+  system: {{ q(system) }}
+{%- endif %}
+{%- if scaffolded_from %}
+  scaffoldedFrom: {{ q(scaffolded_from) }}
+{%- endif %}
+{%- if depends_on | trim %}
+  dependsOn:
+{%- for dep in depends_on.split() %}
+    - {{ q(("component:default/" ~ dep)) }}
+{%- endfor %}
+{%- endif %}
