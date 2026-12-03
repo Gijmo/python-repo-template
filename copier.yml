@@ -137,7 +137,7 @@ _skip_if_exists:
   # ruleset whatever the copy says.
   - .github/**
   - rules/**
-  - catalog-info.yaml
+  - "{% if not catalog_managed %}catalog-info.yaml{% endif %}"
   # TechDocs: born once, then the star's
   - mkdocs.yml
   - docs/**
@@ -334,6 +334,90 @@ critical_modules:
 # but every mcp star's build/deploy IS tofu-managed from the foundry core (the F5
 # managed-CI plane), so governance is cast from foundry-stocks and laid by gavel,
 # not by a copier task.
+
+# --- Backstage catalog --------------------------------------------------------
+# catalog-info.yaml renders from these answers and nothing else, so nobody edits
+# it by hand: change an answer in .copier-answers.yml and run `copier update`.
+# The roster Hades routes by comes from the Backstage API, which reads this file,
+# so what it says is load-bearing there (verb-prefix above all).
+#
+# catalog_managed is the switch, and it defaults to false on purpose. A Backstage
+# birth answers true. A repo born before these questions existed keeps its
+# hand-owned file until its own pull backfills the answers from that file and
+# sets it true. So an unattended `copier update --defaults` (Renovate) records
+# the defaults below but never renders them over a real catalog. (copier gives a
+# question's default no `_copier_operation`, so copy-vs-update cannot pick it.)
+catalog_managed:
+  type: bool
+  help: "Render catalog-info.yaml from these answers on every update; false keeps a hand-owned file."
+  default: false
+
+repo_owner:
+  type: str
+  help: "The ourea org that holds the repo (the source location)."
+  default: rob
+
+catalog_owner:
+  type: str
+  help: "The Backstage group that owns the component (spec.owner)."
+  default: "{{ repo_owner }}"
+
+lifecycle:
+  type: str
+  help: "Backstage lifecycle."
+  choices:
+    - experimental
+    - production
+    - deprecated
+  default: experimental
+
+component_type:
+  type: str
+  help: "Backstage component type."
+  choices:
+    - service
+    - library
+  default: "{{ 'service' if variant == 'star' else 'library' }}"
+
+kubernetes_namespace:
+  type: str
+  help: "Namespace the workload runs in (Backstage's Kubernetes tab: id and selector app=<name>). Blank = no workload."
+  default: "{{ 'prime' if variant == 'star' else '' }}"
+
+openapi_url:
+  type: str
+  help: "URL of the served openapi.json (forge.notusmi.com/openapi). Blank = none."
+  default: ""
+
+depends_on:
+  type: str
+  help: "Components this one depends on, space-separated repo names (e.g. 'chaos eros'). Blank = none."
+  default: ""
+
+system:
+  type: str
+  help: "The System the component sits in (spec.system and forge.notusmi.com/system). Blank = none."
+  default: ""
+
+scaffolded_from:
+  type: str
+  help: "The Scaffolder template that birthed the repo (spec.scaffoldedFrom); a Backstage birth sets it. Blank = none."
+  default: ""
+
+catalog_annotations:
+  type: yaml
+  help: "Further metadata.annotations, verbatim (probe declarations, vault.io/secrets-path)."
+  default: {}
+
+catalog_tags:
+  type: str
+  help: "metadata.tags, space-separated."
+  default: python
+
+catalog_links:
+  type: yaml
+  help: "metadata.links, verbatim: a list of {url, title}."
+  default: []
 
 author_name:
   type: str
