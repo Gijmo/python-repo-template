@@ -1,4 +1,4 @@
-# cliff.toml — CHANGELOG.md generation (git-cliff). Invariant, copier-shipped.
+# cliff.toml — CHANGELOG.md generation (git-cliff). invariant, copier-shipped.
 #
 # Poured VERBATIM (no .jinja suffix): git-cliff templates are Tera, which shares
 # {{ }} delimiters with Jinja, so a .jinja suffix here would have copier eat
