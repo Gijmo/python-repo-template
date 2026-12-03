@@ -124,16 +124,14 @@ note = "create-only today; template ownership waits on a converging sweep"
 [[path]]
 path = ".gitignore"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "the managed block is the template's; lines outside it are the repo's today, which is two owners in one file"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "justfile"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "LICENSE"
@@ -158,9 +156,8 @@ note = "reserved"
 [[path]]
 path = "mkdocs.yml"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "repos list their own docs pages under nav; template ownership needs nav generated or dropped first"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "pyproject.toml"
