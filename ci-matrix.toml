@@ -219,3 +219,4 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forge
 # which is worse than no case at all — a vacuous pass is the failure mode this
 # whole file exists to refuse. Re-add them the moment the mutation gate has a
 # home again.
+# newborn proof run (lovelace91-005), not for landing
