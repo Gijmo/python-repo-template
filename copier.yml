@@ -45,8 +45,11 @@ _min_copier_version: "9.0.0"
 # carrying; the other is written up against pyproject.toml below, and both were
 # a deletion elsewhere that nobody propagated back to the prose asserting it.
 _skip_if_exists:
-  # star-owned: rendered once at birth, then the star's
+  # README.md is create-only on purpose (ownership.toml: tool:docs-writer):
+  # copier seeds it at birth and a CI docs-writer will own it after. It stays
+  # on this list when the template-owned boilerplate leaves it.
   - README.md
+  # star-owned: rendered once at birth, then the star's
   - CHANGELOG.md
   - CONTRIBUTING.md
   - CODE_OF_CONDUCT.md
