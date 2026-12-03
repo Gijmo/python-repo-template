@@ -41,16 +41,6 @@ vuln:
 sast:
     LANG=C.UTF-8 LC_ALL=C.UTF-8 opengrep scan --config rules/sast --error .
 
-# Regenerate CHANGELOG.md from the commit log.
-#
-# The file is DERIVED — never hand-edit it. git-cliff buckets by git tag, so an
-# untagged repo renders one [Unreleased] section; `just release` seeds the tag.
-# Pulled ephemerally like pip-audit, and PINNED: an unpinned generator rewrites
-# the whole file the day it changes its default template.
-[doc('Regenerate CHANGELOG.md from the commit log')]
-changelog:
-    uvx git-cliff@2.13.1 --config cliff.toml -o CHANGELOG.md
-
 # Compute the next semver, write it into the version literal, and regenerate.
 #
 # feat -> MINOR, fix -> PATCH, `!` or BREAKING CHANGE -> MAJOR (MINOR below 1.0).
