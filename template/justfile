@@ -1,7 +1,7 @@
 # justfile — Python star recipes.
 #
 # The gate is the push: commit, `git push`, and the door runs the branch's lanes on the
-# cluster (`just gate` says so). Nothing builds or tests on this machine.
+# cluster, and repo_ci_logs reads them. Nothing builds or tests on this machine.
 #
 # Poured verbatim by copier (no .jinja suffix): just's {{ }} interpolation and
 # Jinja's {{ }} are the same delimiters, so a .jinja suffix here would have Jinja

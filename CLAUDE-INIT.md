@@ -139,7 +139,7 @@ copier copy . /tmp/smoke-test --data project_name="Smoke Test" --defaults
 # Then, inside the rendered repo:
 cd /tmp/smoke-test
 uv sync --extra dev
-just lint            # the commit stage, on the engine
+uv run ruff check .
 uv run mypy src tests
 uv run pytest -q
 uv run --with pip-audit pip-audit

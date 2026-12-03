@@ -9,13 +9,13 @@ uv sync --extra dev
 ## Checks (all must pass before a PR)
 
 ```bash
-just check    # the commit stage, on the engine — what the commit hook runs
-just gate     # the push stage, on the engine — by hand; on a push the pull's gate Job runs it
 just types
-just test
+uv run pytest -q
 ```
 
-The door runs the same two stages on every pull; nothing lints locally. Keep changes scoped; adjacent
-cleanup is a separate commit.
+The gate is the push: the door runs the branch's lanes on the cluster, and the
+pull lands only on green; `repo_ci_logs` reads them. There are no git hooks and
+no skip list: a check that could not run is not a check that passed. Keep
+changes scoped; adjacent cleanup is a separate commit.
 
 Pull template updates with `copier update` (3-way merged against local edits).
