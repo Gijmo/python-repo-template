@@ -109,23 +109,14 @@ _skip_if_exists:
   # three rounds of a guard that covered less than the comment claimed.
   - pyproject.toml
   #
-  # Everything else that was still merged joins the list. .gitignore because a
-  # consumer customises it — a frontend star was measured about to lose nine local
-  # lines, among them a `!tools/parity/fixtures/**` negation whose own comment
-  # records it fixing a CI outage. cliff.toml and justfile because they are
-  # template-owned conformance like their neighbours here. LICENSES/** because a
+  # Everything else that was still merged joins the list. LICENSES/** because a
   # licence text is star-owned once born, like LICENSE above it.
   #
-  # .gitignore MUST STAY IN THIS LIST, even though the template's rules then
-  # never land through copier's file writer. Cast's conform arm seeds a
-  # four-line .gitignore at birth (*.log, .env, .env.*, AGENTS.md), so the file
-  # always exists before the first render. Take it out and `copier copy` hits a
-  # CONFLICT on the seed and dies non-interactively ("Interactive session
-  # required"); add --overwrite and the template clobbers the seed. Measured on
-  # go-repo-template 2026-09-11 (#7) — the conflict is copier's, not Go's. The
-  # rules reach a repo through the MERGE TASK at the end of `_tasks` instead.
-  - .gitignore
-  - justfile
+  # .gitignore, justfile and mkdocs.yml are NOT here: the template owns them for
+  # life (ownership.toml), and every consumer carries the rendered bytes
+  # (lovelace91-006). The old reason .gitignore had to stay, a seeded .gitignore
+  # making `copier copy` conflict at birth, belonged to cast's conform arm;
+  # backstage births with --overwrite.
   - LICENSES/**
   # foundry conformance: skipped here, clobbered by anneal (C2)
   - .python-version
@@ -139,7 +130,6 @@ _skip_if_exists:
   - rules/**
   - "{% if not catalog_managed %}catalog-info.yaml{% endif %}"
   # TechDocs: born once, then the star's
-  - mkdocs.yml
   - docs/**
 
 project_name:
@@ -474,6 +464,5 @@ _tasks:
   # layer. A strike lays no .specify/ (the managed .gitignore no longer hides one).
 
 # .gitignore: gitignore.rules is the source, and template/.gitignore is OPEN +
-# rules + CLOSE (`pytest test_gitignore_sync.py` fails on drift). A fresh copy
-# lays the wrapped file whole. The file is in `_skip_if_exists`, so neither an
-# update nor a copy over an existing .gitignore touches it.
+# rules + CLOSE (`pytest test_gitignore_sync.py` fails on drift). Copy and update
+# both write the wrapped file whole.
