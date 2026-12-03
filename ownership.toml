@@ -43,16 +43,14 @@ note = "repo orientation prose: repo-owned, generated, or retired?"
 [[path]]
 path = "cliff.toml"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "CODE_OF_CONDUCT.md"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "config/"
@@ -85,9 +83,8 @@ agrees = true
 [[path]]
 path = "cosign.pub"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "deploy/"
@@ -114,9 +111,8 @@ note = "copier seeds docs/index.md at birth"
 [[path]]
 path = ".editorconfig"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep"
+copier = "render"
+agrees = true
 
 [[path]]
 path = ".github/"
@@ -142,9 +138,8 @@ note = "create-only today; template ownership waits on a converging sweep"
 [[path]]
 path = "LICENSE"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep (rendered from author_name and year)"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "LICENSES/"
@@ -205,9 +200,8 @@ note = "copier writes rules/sast/fleet-*.yml at birth; it moves to _exclude once
 [[path]]
 path = "SECURITY.md"
 owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep"
+copier = "render"
+agrees = true
 
 [[path]]
 path = "specs/"
