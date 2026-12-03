@@ -1,0 +1,243 @@
+# ownership.toml: the one owner of every root path a render of this template
+# produces, and of the root paths a repo born from it carries beside them.
+#
+# owner   "template"     copier writes it, for life, through `copier update`
+#         "repo"         the repo's own code or config
+#         "tool:<name>"  the named tool writes it; nobody edits it by hand
+#         "unruled"      no owner decided yet (open = true says so)
+# copier  what copier.yml does with the path today:
+#         "render"       written on copy and on every update
+#         "skip"         in _skip_if_exists: written on copy only
+#         "skip+exclude-on-update"  as skip, and _exclude drops it on update
+#         "absent"       this template never renders it
+# agrees  false where today's copier mechanics contradict the owner.
+#
+# Not rendered into the repos: no check reads it there yet, and a rendered copy
+# would be one more root file to own. A check in a born repo reads this file from
+# the template at the repo's recorded _commit. Paths are root entries; a trailing
+# slash is a directory.
+
+
+[[path]]
+path = "catalog-info.yaml"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "interim: rendered from the answers, then retired into .copier-answers.yml"
+
+[[path]]
+path = "CHANGELOG.md"
+owner = "tool:git-cliff"
+copier = "skip"
+agrees = true
+note = "nothing renders it; its _skip_if_exists entry is inert"
+
+[[path]]
+path = "CLAUDE-INIT.md"
+owner = "unruled"
+copier = "absent"
+agrees = true
+open = true
+note = "repo orientation prose: repo-owned, generated, or retired?"
+
+[[path]]
+path = "cliff.toml"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = "CODE_OF_CONDUCT.md"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = "config/"
+owner = "repo"
+copier = "absent"
+agrees = true
+note = "reserved: the service's own config"
+
+[[path]]
+path = "CONTRIBUTING.md"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = ".copier-answers.speckit.yml"
+owner = "unruled"
+copier = "absent"
+agrees = true
+open = true
+note = "the retired speckit layer's answers; spec-kit is per-repo opt-in now: delete, or keep as the opt-in record?"
+
+[[path]]
+path = ".copier-answers.yml"
+owner = "tool:copier"
+copier = "render"
+agrees = true
+
+[[path]]
+path = "cosign.pub"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = "deploy/"
+owner = "unruled"
+copier = "absent"
+agrees = true
+open = true
+note = "per-star deploy manifests: repo, template, or moved out of the repo?"
+
+[[path]]
+path = ".dockerignore"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep (variant star only)"
+
+[[path]]
+path = "docs/"
+owner = "repo"
+copier = "skip"
+agrees = true
+note = "copier seeds docs/index.md at birth"
+
+[[path]]
+path = ".editorconfig"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = ".github/"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = ".gitignore"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "the managed block is the template's; lines outside it are the repo's today, which is two owners in one file"
+
+[[path]]
+path = "justfile"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = "LICENSE"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep (rendered from author_name and year)"
+
+[[path]]
+path = "LICENSES/"
+owner = "tool:reuse"
+copier = "skip"
+agrees = true
+note = "copier seeds LICENSES/Apache-2.0.txt at birth"
+
+[[path]]
+path = "migrations/"
+owner = "repo"
+copier = "absent"
+agrees = true
+note = "reserved"
+
+[[path]]
+path = "mkdocs.yml"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "repos list their own docs pages under nav; template ownership needs nav generated or dropped first"
+
+[[path]]
+path = "pyproject.toml"
+owner = "repo"
+copier = "skip"
+agrees = true
+note = "the package manifest; Renovate writes its dependency pins"
+
+[[path]]
+path = ".python-version"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = "README.md"
+owner = "tool:docs-writer"
+copier = "skip"
+agrees = true
+note = "create-only on purpose: copier seeds it at birth, a CI docs-writer owns it after"
+
+[[path]]
+path = "ruff.toml"
+owner = "tool:rulesets-emit"
+copier = "render"
+agrees = false
+note = "two writers: copier rewrites it on every update; moves to _exclude with rules/"
+
+[[path]]
+path = "rules/"
+owner = "tool:rulesets-emit"
+copier = "skip"
+agrees = false
+note = "copier writes rules/sast/fleet-*.yml at birth; it moves to _exclude once births run `rulesets emit`"
+
+[[path]]
+path = "SECURITY.md"
+owner = "template"
+copier = "skip"
+agrees = false
+note = "create-only today; template ownership waits on a converging sweep"
+
+[[path]]
+path = "specs/"
+owner = "repo"
+copier = "absent"
+agrees = true
+note = "reserved: spec-kit feature specs"
+
+[[path]]
+path = "src/"
+owner = "repo"
+copier = "skip"
+agrees = true
+
+[[path]]
+path = "testdata/"
+owner = "repo"
+copier = "absent"
+agrees = true
+note = "reserved"
+
+[[path]]
+path = "tests/"
+owner = "repo"
+copier = "skip"
+agrees = true
+
+[[path]]
+path = "uv.lock"
+owner = "tool:uv"
+copier = "absent"
+agrees = true
+note = "the birth's post-render `uv lock` writes it"
