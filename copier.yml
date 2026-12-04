@@ -1,12 +1,3 @@
-# Python-repo copier template — stamps a standard Forge Python project.
-# `mcp = true`  -> a container-ready FastMCP service (the formalized vault-mcp
-#                 shape: server.py, mcp[cli], Dockerfile/compose, deploy gate).
-# `mcp = false` -> a plain Python library / CLI: the same QA/CI/lint spine,
-#                 no service machinery. Is the service-repo standard (the
-# spec doc furnace once held was deleted; no successor). copier lays the pure-code body; the
-# governance (`.claude/`, AGENTS.md) is not a copier task: it is cast on the
-# foundry-stocks landing and laid onto a host by gavel.
-
 _subdirectory: template
 _min_copier_version: "9.0.0"
 
@@ -35,15 +26,6 @@ _min_copier_version: "9.0.0"
 # conflicts them; anneal CLOBBERS them from a fresh render (Flame C2) — a
 # conformance surface is enforced, not merged. Paths are RENDERED destination
 # paths (template/ stripped by _subdirectory, .jinja stripped).
-#
-# THIS LIST IS NO LONGER KEPT IN SYNC WITH ANYTHING, and the line saying it was
-# is removed rather than reworded. It read "Kept in sync with hephaestus
-# `ownership.py`'s non-seam set (Flame C1)". That file was deleted on 2026-08-07
-# in hephaestus d202dce, "burn the Python tree — the deployed star is Go, the
-# tools are Rust", so the sync partner has been gone ~7 weeks and the claim
-# outlived it. It is the second dead cross-reference this one comment block was
-# carrying; the other is written up against pyproject.toml below, and both were
-# a deletion elsewhere that nobody propagated back to the prose asserting it.
 _skip_if_exists:
   # README.md is create-only on purpose (ownership.toml: tool:docs-writer):
   # copier seeds it at birth and a CI docs-writer will own it after. It stays
@@ -58,65 +40,10 @@ _skip_if_exists:
   # five templates to do it. The paragraph this replaces argued the opposite,
   # with real measurements, and was right when it was written. Its load-bearing
   # clause stopped being true and nobody noticed.
-  #
-  # IT DEFERRED TO A DETECTOR THAT NO LONGER EXISTS. The argument was: skipping
-  # would withhold sixteen tool-config deliveries to prevent a clobber, so keep
-  # the seam and catch regressions with foundry-stocks' manifest guard instead.
-  # That guard was `ci/lib/manifest_guard.py`, 1,137 lines, hardened across five
-  # commits to 2026-08-23 (the python floor at four writers, then 24 projected
-  # strictness keys to 209). It was DELETED on 2026-09-14 in foundry-stocks
-  # 97b20c9, "delete the seven ci/lib scripts nothing runs" — correctly, because
-  # the gate had moved to foundry-tools' Dagger atoms and nothing reached it any
-  # more. That commit's own body lists what still referenced it and calls the
-  # mentions "historical", naming this very comment among them. It was not
-  # historical. It was the reason the seam was open, and removing the guard left
-  # the seam open with nothing behind it.
-  #
-  # So the previous text's own closing warning came true a third time: "the
-  # reason for holding the seam open is only as good as the detector it defers
-  # to ... or this comment goes back to being a promise the fleet cannot keep.
-  # Twice now it has been exactly that." Twice it was a guard that projected too
-  # few keys. This time there is no guard.
-  #
-  # WHAT CLOSING COSTS, measured 2026-09-30 rather than carried over from the old
-  # paragraph, because the population it was measured against is gone. There are
-  # THREE python repos left in the fleet (forge-testkit, stellar-core,
-  # vault-mcp), not the 24 the old text reasoned about — the rest became Go
-  # stars. All three already sit at 3.14 on every writer this template sets, so
-  # the conformance the seam was held open to deliver has already arrived. The
-  # sections they do not carry are: tool.coverage.run (all three),
-  # tool.uv.index / tool.uv.sources (forge-testkit), tool.mypy / tool.pyright /
-  # tool.forge_testkit_lint / project.urls (stellar-core), tool.hatch.* (vault-mcp).
-  #
-  # AND ONE OF THOSE IS THE ARGUMENT BY ITSELF. vault-mcp builds with setuptools
-  # — it carries `[tool.setuptools.packages.find]` where this template ships
-  # `[tool.hatch.version]` and `[tool.hatch.build.targets.wheel]`. A three-way
-  # merge there does not risk losing a key, it risks writing a second, wrong
-  # build backend into a working project. The seam was not neutral-but-unguarded;
-  # it was actively pointed at a repo it would damage.
-  #
-  # HOW THE TEMPLATE STILL DELIVERS: the template carries no `_migrations`. A
-  # change to this file that consumers need goes out as a fleet sweep, one pull
-  # per repo, which states its intent where a merge guesses silently.
-  #
-  # Copier issue #2486 is this exact dilemma and is still OPEN upstream —
-  # overwrite eats the project's content, skip withholds the template's
-  # improvements, and there is no per-key ownership. Skip plus a sweep is the
-  # half that fails loudly.
-  #
-  # IF A DETECTOR COMES BACK, this can be reopened — but on the evidence it
-  # should not be reopened just because one exists. The seam's whole history is
-  # three rounds of a guard that covered less than the comment claimed.
   - pyproject.toml
   #
   # Everything else that was still merged joins the list. LICENSES/** because a
   # licence text is star-owned once born, like LICENSE above it.
-  #
-  # .gitignore, justfile and mkdocs.yml are NOT here: the template owns them for
-  # life (ownership.toml), and every consumer carries the rendered bytes
-  # (lovelace91-006). The old reason .gitignore had to stay, a seeded .gitignore
-  # making `copier copy` conflict at birth, belonged to cast's conform arm;
-  # backstage births with --overwrite.
   - LICENSES/**
   # foundry conformance: skipped here, clobbered by anneal (C2)
   - .python-version
@@ -156,14 +83,6 @@ description:
 # asks a different question and only gave the right answer by luck; this file's
 # own help said "Off = plain library/CLI", a distribution shape smuggled through
 # a protocol flag.
-#
-#   star    — ships a container. Everything as before.
-#   library — publishes a wheel to the Forgejo PyPI (the publish stub).
-#   binary  — ships a release binary through the cast plane.
-#
-# Default `star` and it is load-bearing here above all: TWENTY-ONE repos are
-# stamped from this template and every one of them answers `mcp: true`. Any
-# other default turns adding a question into a fleet migration.
 variant:
   type: str
   help: "What does this repo ship?"
@@ -181,12 +100,6 @@ variant:
 # minority — it withheld the op-contract from every repo that has ever
 # subscribed. health.py's own docstring had carried a "Library/CLI star" branch
 # the filename gate made unreachable the whole time.
-#
-# What the old gate was actually reaching for is CONSUMES-vs-PROVIDES, and there
-# is exactly one provider. Answer true only in the SDK's own repo: it ships the
-# op-contract, so it must not depend on itself — and `pyproject.toml` is this
-# template's 3-way MERGE seam rather than a skipped file, so a self-dependency
-# would really land.
 is_sdk:
   type: bool
   help: "This repo IS the stellar_core SDK — it PROVIDES the op-contract rather than consuming it."
@@ -200,20 +113,6 @@ is_sdk:
 # migration. True gates `src/` and `tests/` whole and renders a pyproject that
 # declares an environment (and a [build-system], which is what grades the python
 # at the canonical width) rather than a distribution.
-#
-# WHY A QUESTION AND NOT A DELETION. A repo in that position used to render the
-# skeleton and delete it by hand, and copier's next `update` put it all back:
-# `_skip_if_exists` skips a file that EXISTS, and a deleted one does not. The
-# only durable form is a path that is not in the render set at all — which is
-# what a filename gate does, and the same mechanism keeps a *rendered-then-
-# removed* file from ever being resurrected. It is NOT `variant` (`binary` does
-# not gate the skeleton since 2026-09-25) and NOT `is_sdk` (that says "this repo
-# IS stellar_core").
-#
-# tests/ is gated WHOLE, conftest.py and __init__.py included, not just the two
-# test files: conftest.py is the autouse no-network guard and imports
-# forge_testkit, which the tooling-only pyproject deliberately does not declare.
-# A tooling repo owns its own tests/.
 tooling_only:
   type: bool
   help: "Python here is tooling around another language's product: lay the lane's config, not the service skeleton."
@@ -221,20 +120,6 @@ tooling_only:
 
 # COMPUTED, NEVER ASKED (`when: false` keeps them out of the answers file, and a
 # `copier update` re-derives them from the answers it does have).
-#
-# `variant: library` MEANS A DISTRIBUTION, NOT A SERVICE (Rob's ruling,
-# 2026-10-23, python-repo-template#22568). A wheel is imported, not run, so it is
-# born with no service skeleton: no settings, no op-contract, no heartbeat, no
-# observability or oneiroi stub. These two names are the whole gate vocabulary
-# for the filenames under template/src/, so the rule lives in one place.
-#
-# service_skeleton: the full born-with set (settings, health, heartbeat,
-#   observability, oneiroi). Every variant but a library.
-# runs_process: a repo that is started rather than imported needs configuration
-#   and a heartbeat. A star, a binary, or a library that is also an MCP server
-#   (vault-mcp): server.py reads settings.host/port and main() starts the
-#   heartbeat, which reads health. `mcp` alone does not pull in observability or
-#   oneiroi: nothing imports them.
 service_skeleton:
   type: bool
   default: "{{ variant != 'library' }}"
@@ -308,35 +193,16 @@ verb_prefix:
 # matches nothing and reports a vacuous pass; neither is worth having. Declaring
 # the module is the act that makes the gate meaningful, so the declaration is
 # the trigger.
-#
-# The stamped stub runs REPORT-ONLY (fail-under defaults to 0). Measure first,
-# then raise the threshold in the stub once the honest score is known — binding
-# a number nobody has measured just teaches everyone to skip the check.
 critical_modules:
   type: str
   help: "Modules whose tests must bite, space-separated (e.g. 'src/pkg/policy.py'). Blank = no mutation gate."
   default: ""
-
-# --- Deploy shape --------------------------------------------------------------
-# The `decentralized` question is RETIRED (Flame C4/C6, decoupled): it conflated
-# two things recentralization split apart -- a star no longer owns its `/infra`
-# (the tofu ROOTS live in rob/infra now, so this template scaffolds NO infra/),
-# but every mcp star's build/deploy IS tofu-managed from the foundry core (the F5
-# managed-CI plane), so governance is cast from foundry-stocks and laid by gavel,
-# not by a copier task.
 
 # --- Backstage catalog --------------------------------------------------------
 # catalog-info.yaml renders from these answers and nothing else, so nobody edits
 # it by hand: change an answer in .copier-answers.yml and run `copier update`.
 # The roster Hades routes by comes from the Backstage API, which reads this file,
 # so what it says is load-bearing there (verb-prefix above all).
-#
-# catalog_managed is the switch, and it defaults to false on purpose. A Backstage
-# birth answers true. A repo born before these questions existed keeps its
-# hand-owned file until its own pull backfills the answers from that file and
-# sets it true. So an unattended `copier update --defaults` (Renovate) records
-# the defaults below but never renders them over a real catalog. (copier gives a
-# question's default no `_copier_operation`, so copy-vs-update cannot pick it.)
 catalog_managed:
   type: bool
   help: "Render catalog-info.yaml from these answers on every update; false keeps a hand-owned file."
@@ -459,10 +325,3 @@ _tasks:
   # degrades to a loud skip: a stale lock reds the PR gate visibly, which beats
   # an update that never lands at all.
   - command: command -v uv >/dev/null 2>&1 && uv lock || echo "uv absent -- lock refresh skipped (the PR gate will catch a stale lock)"
-  # No spec-kit tasks: spec-kit is a per-repo opt-in that arrives only through
-  # Backstage's forge-enable-speckit, which commits the foundry-stocks speckit
-  # layer. A strike lays no .specify/ (the managed .gitignore no longer hides one).
-
-# .gitignore: gitignore.rules is the source, and template/.gitignore is OPEN +
-# rules + CLOSE (`pytest test_gitignore_sync.py` fails on drift). Copy and update
-# both write the wrapped file whole.

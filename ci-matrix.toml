@@ -5,26 +5,6 @@
 # TOML edit, never a workflow edit.
 parse = ["**/*.toml", "**/*.json"]
 
-# The file-set variance is `variant` (a library is a distribution and renders no
-# service skeleton), `mcp` (server.py) and `tooling_only` (no src/tests at all).
-# A star is the container ignore-file's gate. The remaining answers
-# (`sovereign_database`) change CONTENT ONLY — same file list,
-# different pyproject.toml — which is exactly why they still get cases: tier 2
-# parses what they render, so an unquoted or malformed branch in the pyproject
-# jinja is caught rather than shipped into the next star.
-#
-# `.forgejo` IS ASSERTED ABSENT IN EVERY CASE, and that is a guard rather than
-# a tidy-up. The workflow files this template used to pour were caller stubs
-# for the act-runner, which retired; the gate is the door's runner now. The
-# directory is gone from template/, so the only way it can come back is
-# somebody re-adding it — which is exactly the event worth reddening a case.
-# Whole-directory, not per-file: a new workflow nobody thought to list here
-# would otherwise arrive unnoticed.
-#
-# EVERY CASE PINS THE INERT CI-CONFIG COPIES PRESENT (rules/sast/fleet-python.yml,
-# ruff.toml: foundry-tools `rulesets emit` output, header-marked, informational
-# only) and the retired hand-kept dataflow.yml and speckit stage files ABSENT.
-
 [[case]]
 # A STAR: a service. The whole service skeleton is born with it: the op-contract
 # trio, the settings they read, the oneiroi emission stub, and the FastMCP
@@ -38,15 +18,15 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
-  ".gitignore",                    # F5a: the pre-wrapped managed block
-  "src/gate_py/server.py",         # the FastMCP entrypoint - mcp only
+  ".gitignore",
+  "src/gate_py/server.py",
   "src/gate_py/settings.py",
   "src/gate_py/health.py",
   "src/gate_py/heartbeat.py",
   "src/gate_py/observability.py",
   "src/gate_py/oneiroi.py",
   "pyproject.toml",
-  ".dockerignore",                 # containerised: build context matters
+  ".dockerignore",
   "tests/test_smoke.py",
   # The no-network guard is born with the repo, not adopted after an incident:
   # the autouse fixture and the tests that prove it. Unconditional (no copier
@@ -94,11 +74,11 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
-  ".gitignore",                    # F5a: the pre-wrapped managed block
+  ".gitignore",
   "pyproject.toml",
   "src/gate_py/__init__.py",
-  "tests/test_smoke.py",            # the version check
-  "tests/conftest.py",              # the guard is not a star-only thing
+  "tests/test_smoke.py",
+  "tests/conftest.py",
   "tests/test_network_guard.py",
 ]
 absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
@@ -151,7 +131,7 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
-  ".gitignore",                    # F5a: the pre-wrapped managed block
+  ".gitignore",
   "pyproject.toml",
   # THE ONE PRODUCT MODULE THE SDK STILL RECEIVES, and it is pinned PRESENT on
   # purpose: a path that leaves the render set is DELETED from the destination
@@ -206,16 +186,3 @@ name = "sovereign-db"
 answers = { project_name = "Gate Py", mcp = true, sovereign_database = true }
 present = ["rules/sast/fleet-python.yml", "ruff.toml", "catalog-info.yaml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
 absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo"]
-
-# THE TWO MUTATION CASES ARE GONE, AND THEIR ABSENCE IS THE FINDING.
-# `no-mutation-gate-by-default` and `mutation-gate-when-declared` (Test
-# Hardening C1) asserted that naming a critical module stamps a mutation stub
-# and that not naming one does not. Both asserted ONE artifact —
-# the mutation workflow stub — and it left with the act-runner.
-#
-# `critical_modules` now renders NOTHING: it is a copier question with no
-# output, and there is no mutation atom in foundry-tools to take the work over.
-# Keeping the cases would have meant two cases that pass while proving nothing,
-# which is worse than no case at all — a vacuous pass is the failure mode this
-# whole file exists to refuse. Re-add them the moment the mutation gate has a
-# home again.

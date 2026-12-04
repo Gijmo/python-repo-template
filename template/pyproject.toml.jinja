@@ -6,28 +6,6 @@
 # TOOLING-ONLY RENDER (`tooling_only: true`). This repo's python is the tooling
 # around another language's product, and this file declares the second fact to
 # the python lane: there is an environment here to build and grade.
-#
-# copier owns this file only at birth: it is in `_skip_if_exists`, so no update
-# rewrites it. What this render drops from the service one, deliberately:
-#   - [tool.hatch.*] and the package list: there is no src/<package> to build.
-#   - pydantic-settings, forge-testkit, pytest-cov: the
-#     service skeleton's dependencies. Nothing in a script surface imports them,
-#     and forge-testkit in particular would switch on three atoms.
-#   - [tool.ruff]'s rules, [tool.mypy]: the gate passes the
-#     fleet's ruleset with --config, which makes it ignore every table here, so
-#     a second copy could only disagree with the first. The one value kept is
-#     [tool.ruff] line-length, the fleet's one width (100, Rob 2026-10-24), so
-#     an editor's ruff formats at the width the gate grades.
-#
-# [build-system] IS KEPT, deliberately. `[tool.uv] package = false` below does
-# NOT stop `uv build` (a bare `uv build` here still reds hatchling: no package
-# directory). What it does is tell the publish lane: python:artifacts reads it
-# (foundry-tools bf5095d, 2026-10-30) and answers absent instead of building.
-#
-# IT IS NOT A PACKAGE AND DOES NOT PUBLISH. This declares an ENVIRONMENT:
-# `uv run --all-extras <tool>` is what the lane builds for a repo with a
-# pyproject, and every tool an atom execs has to be in an extra or it answers
-# "Failed to spawn".
 [project]
 name = "{{ service_name }}-scripts"
 version = "0.0.0"
@@ -133,28 +111,6 @@ packages = ["src/{{ package_name }}"]
 
 # Lint / type / test baseline — the canonical Forge policy
 # (furnace code-standards block).
-#
-# `target-version` is DELIBERATELY UNSET, so ruff infers it from
-# `project.requires-python` above. It used to be the literal `py312` while
-# requires-python said `>=3.14`, .python-version said 3.14 and mypy said 3.14 —
-# a fourth writer of the same fact, and the only one that had gone stale. It
-# silently held the whole python fleet's lint at 3.12: MEASURED 2026-08-22,
-# 21 of 24 python repos resolved to 3.12, and the two that had been corrected
-# to py314 by hand (athena, themis) were walked back to py312 by an ordinary
-# `copier update` — pyproject is a 3-way merge seam, so the template's stale
-# literal overwrote the star's correct one, and the manifest guard did not see
-# it because it projects `[project]` and `dependency-groups` only, never
-# `[tool.*]`.
-#
-# VERIFIED by execution, not by reading a doc — ruff 0.16.0 `--show-settings`
-# against a fixture with requires-python `>=3.14`:
-#   target-version absent -> linter/formatter unresolved_target_version = 3.14
-#   target-version py312  -> 3.12 (the literal wins; this was the fleet's state)
-# Leaving it unset removes the second writer instead of resynchronising it, so
-# raising requires-python is now the ONE edit that moves the lint floor.
-#
-# line-length is the fleet's one width, 100 (Rob, 2026-10-24), the value the
-# gate passes as --line-length for every repo and variant.
 [tool.ruff]
 line-length = 100
 
@@ -163,17 +119,6 @@ line-length = 100
 # own. Without this, TC001/TC002/TC003 see a name used only in an annotation and
 # offer to move the import under `if TYPE_CHECKING:` — on a pydantic model that
 # fix is a BUG, because the model is built from the annotation at import time.
-#
-# MEASURED 2026-08-22 by taking ruff's own fix on two stars: clio went from 190
-# passing to 18 errors ("HistoryIngestEvent is not fully defined; you should
-# define `datetime`"), and in thalassa `SessionTurnEvent.model_rebuild()` began
-# raising PydanticUndefinedAnnotation. Every star stamped here answers
-# `mcp: true` and ships pydantic models, so the exposure is the whole fleet.
-#
-# Naming the runtime-evaluated bases tells ruff WHEN the annotation is read, so
-# it stops reporting those imports at all. That is a correction to the tool's
-# model of the code, not a suppression of a finding — the rule still fires
-# everywhere the annotation really is type-only.
 [tool.ruff.lint.flake8-type-checking]
 runtime-evaluated-base-classes = [
     "pydantic.BaseModel",
@@ -198,25 +143,6 @@ ignore = [
 # glob: NOT_A_PACKAGE | TEST_ERGONOMICS, in ci/lib/stop_justifications.py.
 # Ratified by Rob 2026-08-21 (foundry-stocks#596, 61bab337); before that the tier
 # stood on a session's authority alone.
-#
-# THE GATE EXEMPTS AN ENTRY ONLY WHEN EVERY RULE IT NAMES IS EXEMPT, so one extra
-# family voids the whole line. The list this replaces named eleven, was therefore
-# exempt for nothing, and froze every star carrying it the moment anyone
-# hand-committed — measured 2026-08-21, 24 of the 26 Python stars.
-#
-# WHY THESE SIX. S101 (pytest IS assert) and INP001 (tests are not an importable
-# package) are unsatisfiable by construction, which is a different thing from a
-# suppression. D / ANN / E402 / PLW1510 are satisfiable and ruled out anyway, as
-# churn on test functions that buys nothing the firewall exists to buy.
-#
-# NOTE `S101`, NOT `S` — the old line silenced ALL of flake8-bandit in tests,
-# S608 (SQL injection) included. Of the five families dropped, PLR2004 and
-# SLF001 were pure dead weight: both already sit in the global `ignore` above, so
-# they silenced nothing here. `PT`, `ARG` and `ERA001` were live.
-#
-# ⚑ ANYTHING ADDED TO THIS LINE MUST ALREADY BE IN THE GATE'S EXEMPT SET, or
-# every star this template touches loses the ability to commit. Widen the gate
-# first, with Rob's signoff — never widen this line to route around it.
 "tests/**" = ["S101", "ANN", "D", "E402", "PLW1510", "INP001"]
 
 # CPY001 (ruff 0.16): accept the REUSE / SPDX per-file header
@@ -252,17 +178,6 @@ warn_return_any = false
 # `check_fake_placement` permits Fake*/Stub* INSIDE this package and flags them
 # everywhere else, so it must name the narrowest place doubles legitimately
 # live — here, the test tree.
-#
-# Do NOT set this to "{{ package_name }}". That is the intuitive value and it
-# INVERTS the check: it sanctions doubles across all of src/ and rejects them
-# from tests/, silently, while reporting green. Measured 2026-08-01: 11 of the
-# 20 repos that had configured this knob by hand were set that way, their
-# doubles had migrated into production modules, and every one had zero Fakes
-# left in tests/. forge-testkit >=0.8.0 warns when it sees it.
-#
-# The other correct shape, if this star ever ships doubles for its OWN
-# consumers (the way chaos.client / themis.testing / urania.testing do), is a
-# dedicated sub-package: substrate_pkg = "{{ package_name }}.testing".
 [tool.forge_testkit_lint]
 substrate_pkg = "tests"
 
@@ -291,13 +206,6 @@ branch = true
 # Retired") — serves the names only this fleet publishes (forge-testkit). The
 # op-contract no longer comes from it: the stellar_core SDK retired on 2026-10-18 and health.py / heartbeat.py
 # carry their own {live, ready, metrics} shape.
-#
-# AN EXTRA INDEX, NEVER A MERGE WITH pypi.org, deliberately: a merged index
-# would reintroduce the exact failure the pins below exist to prevent — a
-# public version of one of our names outranking ours. fleet/prod has no
-# bases; it is exactly the set of our own names. The default index is
-# pypi.org by its own name — inside the cluster that name is the fleet's
-# transparent cache, and nothing cluster-specific is written into the lock.
 [[tool.uv.index]]
 name = "fleet"
 url = "https://packages.notusmi.com/pypi/fleet/prod/+simple/"
