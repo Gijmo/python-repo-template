@@ -39,14 +39,13 @@ topo_order = false
 sort_commits = "oldest"
 
 commit_preprocessors = [
-  # Strip a hand-stamped version suffix ("— 0.16.3"); the heading already says it.
+  # Strip a trailing version suffix from the commit subject.
   { pattern = '(?m) +[—-] +v?[0-9]+\.[0-9]+\.[0-9]+ *$', replace = "" },
-  # Strip the door's PR suffix ("— PR #144").
+  # Strip a trailing pull-request suffix from the commit subject.
   { pattern = '(?m) +[—-] +PR #[0-9]+ *$', replace = "" },
 ]
 
-# Order matters — first match wins. The skips come first so a `chore(deps)`
-# never reaches the `^chore` catch-all, and neither reaches a group.
+# Skip rules come before group rules.
 commit_parsers = [
   { message = "^deploy", skip = true },
   { message = "^chore", skip = true },
@@ -67,17 +66,8 @@ commit_parsers = [
 ]
 
 [bump]
-# Seed the FIRST tag v-prefixed. Without this a never-tagged repo seeds at a
-# bare "0.1.0" while an already-tagged one inherits its own "v" prefix — which
-# would split the fleet's tag convention on the day the untagged stars are
-# seeded. Measured: athena (0 tags) -> 0.1.0 without it, v0.1.0 with it.
+# Tag used when the repo has no tags yet.
 initial_tag = "v0.1.0"
 
-# While below 1.0, a breaking change bumps MINOR — not MAJOR. git-cliff's
-# default is strict semver, which sends 0.x + `feat!` straight to 1.0.0:
-# measured 0.3.1 + feat! -> 1.0.0, and chaos already carries `feat!` commits
-# at 0.16.x. Promoting a star to 1.0.0 declares its API stable, and that is
-# not a statement a generator should make on nobody's behalf. SemVer S4:
-# "Major version zero is for initial development. Anything MAY change at any
-# time." With this off: 0.3.1 + feat! -> 0.4.0.
+# Keep breaking changes on MINOR while the version is below 1.0.
 breaking_always_bump_major = false
