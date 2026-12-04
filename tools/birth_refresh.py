@@ -2,23 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Lock a fresh render's dependencies under the fleet's release-age floor.
-
-The ONE refresh for a python birth. The Scaffolder birth Job runs it from this
-template at the birth tag, and foundry-tools' template:newborn-python runs the
-pull's own copy before it builds the render, so a pin or refresh change here is
-graded with the newborn it makes.
-
-Two locks. The first resolves with --upgrade under Renovate's floors: 14 days,
-and 1 day for the fleet's own packages, which devpi now serves with PEP 700
-upload-time (flux devpi-upload-time, lovelace91-008; before it uv dropped every
-fleet file under --exclude-newer). uv writes the floor into uv.lock's [options], and a
-later `uv sync --locked` without the flags calls that lock stale, so the second,
-plain lock re-resolves preferring the locked versions: the floored picks stay
-and the options go.
-
-Usage: python3 tools/birth_refresh.py <rendered-dir>
-"""
+"""Lock a fresh render's dependencies under the fleet's release-age floor."""
 
 from __future__ import annotations
 

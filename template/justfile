@@ -1,17 +1,3 @@
-# justfile — Python star recipes.
-#
-# The gate is the push: commit, `git push`, and the door runs the branch's lanes on the
-# cluster, and repo_ci_logs reads them. Nothing builds or tests on this machine.
-#
-# Poured verbatim by copier (no .jinja suffix): just's {{ }} interpolation and
-# Jinja's {{ }} are the same delimiters, so a .jinja suffix here would have Jinja
-# eat every recipe parameter at pour time.
-#
-# THE TEMPLATE OWNS THIS FILE, and every repo carries the same bytes. `copier
-# update` rewrites it, so an edit here is lost at the next update. There is no
-# per-repo recipe: a recipe that only one repo needs is either generic enough to
-# live here for every repo, or it belongs in CI or in the repo's own scripts.
-
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 star := file_name(justfile_directory())
@@ -21,10 +7,6 @@ default:
     @just --list
 
 # Resolve the environment from the lock, exactly as CI does.
-#
-# --locked FAILS rather than silently re-resolving, so a drifted uv.lock is an
-# error here instead of a surprise in CI. A bare `uv sync` also prunes dev deps
-# that are installed but undeclared.
 [doc('Resolve the environment from uv.lock, exactly as CI does')]
 sync:
     uv sync --all-extras --locked
@@ -42,27 +24,6 @@ sast:
     LANG=C.UTF-8 LC_ALL=C.UTF-8 opengrep scan --config rules/sast --error .
 
 # Compute the next semver, write it into the version literal, and regenerate.
-#
-# feat -> MINOR, fix -> PATCH, `!` or BREAKING CHANGE -> MAJOR (MINOR below 1.0).
-# Prints what it would do unless you pass 1.
-#
-# THIS DOES NOT TAG, and that is the fix. The version LITERAL is authority: the
-# wheel on the index is built from it, and the ourea door mints refs/tags/vX.Y.Z
-# FROM it when the landing merges. This recipe used to run `git tag -a` without
-# touching the literal, which names a new version while shipping the previous
-# one — and hand-made version tags are forbidden fleet-wide for that reason.
-#
-# Measured 2026-08-13: no tag in the fleet carried this recipe's signature
-# (an annotated tag whose message is just the tag name), so it had never been
-# run. Every lightweight tag was door-minted; every annotated one was written
-# by hand. A recipe that mints a tag the publisher will not honour is worse
-# than no recipe.
-#
-# INVOKE AS `just release 1`, NOT `just release EXECUTE=1`. The second form
-# looks like it sets the parameter and does not: just reads `NAME=value` as a
-# variable assignment, so the RECIPE PARAMETER keeps its "0" default and the
-# run silently dry-runs. That was the old recipe's own advice and it is the
-# other reason this was never run — the documented invocation could not work.
 [doc('Compute the next semver, write it to the version literal, regenerate the changelog')]
 release EXECUTE="0":
     #!/usr/bin/env bash

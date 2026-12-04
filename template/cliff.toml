@@ -1,13 +1,3 @@
-# cliff.toml — CHANGELOG.md generation (git-cliff). Invariant, copier-shipped.
-#
-# Poured VERBATIM (no .jinja suffix): git-cliff templates are Tera, which shares
-# {{ }} delimiters with Jinja, so a .jinja suffix here would have copier eat
-# every template expression at pour time. Same trap the justfile documents.
-#
-# CHANGELOG.md is DERIVED. Never hand-edit it — CI (fleet:changelog) renders it onto every pull.
-# Entries carry their commit sha rather than the commit body: the rationale is
-# already written in the commit, and a second copy is a second thing to drift.
-
 [changelog]
 header = """
 # Changelog
