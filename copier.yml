@@ -298,6 +298,11 @@ star_namespace:
 # Setup tasks. Most are init-only (gated to copy), EXCEPT `uv lock`, which also
 # runs on `copier update` so a template pyproject change never leaves a stale
 # lock. copy leaves a ready git repo with a synced env + installed hooks.
+helm:
+  type: yaml
+  help: "Helm values for this repo's chart, nested; copier update keeps them. {} takes the chart's defaults."
+  default: {}
+
 _tasks:
   - command: git init -q
     when: "{{ _copier_operation == 'copy' }}"
