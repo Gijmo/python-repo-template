@@ -1,11 +1,4 @@
 [[path]]
-path = "catalog-info.yaml"
-owner = "template"
-copier = "render"
-agrees = true
-note = "rendered from the catalog answers alone; create-only (_skip_if_exists) while catalog_managed is false, which a repo whose answers predate the questions stays until its backfill; retires into .copier-answers.yml when a Backstage provider reads the answers"
-
-[[path]]
 path = "CHANGELOG.md"
 owner = "tool:git-cliff"
 copier = "skip"
