@@ -15,7 +15,6 @@ answers = { project_name = "Gate Py", variant = "star", mcp = true }
 # over it (the refresh the Scaffolder birth Job runs) and builds and tests the result.
 newborn = true
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
   ".gitignore",
@@ -46,7 +45,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forge
 name = "star-no-mcp"
 answers = { project_name = "Gate Py", variant = "star", mcp = false }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
   "pyproject.toml",
@@ -71,7 +69,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forge
 name = "library"
 answers = { project_name = "Gate Py", variant = "library", mcp = false }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
   ".gitignore",
@@ -101,7 +98,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 name = "library-mcp"
 answers = { project_name = "Gate Py", variant = "library", mcp = true }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
   "pyproject.toml",
@@ -128,7 +124,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 name = "is-sdk"
 answers = { project_name = "Gate Py", variant = "library", mcp = false, is_sdk = true }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "catalog-info.yaml",
   "mkdocs.yml",
   "docs/index.md",
   ".gitignore",
@@ -165,7 +160,7 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 # imports forge_testkit) and __init__.py go with them.
 name = "tooling-only"
 answers = { project_name = "Gate Py", variant = "binary", mcp = false, tooling_only = true }
-present = ["rules/sast/fleet-python.yml", "ruff.toml", "catalog-info.yaml", ".gitignore", "pyproject.toml", ".python-version"]
+present = ["rules/sast/fleet-python.yml", "ruff.toml", ".gitignore", "pyproject.toml", ".python-version"]
 absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   "src",
@@ -184,5 +179,5 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 [[case]]
 name = "sovereign-db"
 answers = { project_name = "Gate Py", mcp = true, sovereign_database = true }
-present = ["rules/sast/fleet-python.yml", "ruff.toml", "catalog-info.yaml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
+present = ["rules/sast/fleet-python.yml", "ruff.toml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
 absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo"]

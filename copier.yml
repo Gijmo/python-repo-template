@@ -55,7 +55,6 @@ _skip_if_exists:
   # ruleset whatever the copy says.
   - .github/**
   - rules/**
-  - "{% if not catalog_managed %}catalog-info.yaml{% endif %}"
   # TechDocs: born once, then the star's
   - docs/**
 
@@ -204,13 +203,14 @@ critical_modules:
   default: ""
 
 # --- Backstage catalog --------------------------------------------------------
-# catalog-info.yaml renders from these answers and nothing else, so nobody edits
-# it by hand: change an answer in .copier-answers.yml and run `copier update`.
-# The roster Hades routes by comes from the Backstage API, which reads this file,
-# so what it says is load-bearing there (verb-prefix above all).
+# These answers are the repo's catalog record: argus builds its Backstage
+# Component from .copier-answers.yml alone, so nobody keeps a catalog file:
+# change an answer here and run `copier update`. The roster Hades routes by
+# comes from the Backstage API, so what they say is load-bearing there
+# (verb-prefix above all).
 catalog_managed:
   type: bool
-  help: "Render catalog-info.yaml from these answers on every update; false keeps a hand-owned file."
+  help: "Build the repo's Backstage Component from these answers (argus); false leaves it out of the catalog."
   default: false
 
 repo_owner:
