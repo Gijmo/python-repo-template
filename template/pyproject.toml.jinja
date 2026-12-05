@@ -7,9 +7,9 @@
 # around another language's product, and this file declares the second fact to
 # the python lane: there is an environment here to build and grade.
 [project]
-name = "{{ service_name }}-scripts"
+name = "{{ name }}-scripts"
 version = "0.0.0"
-description = "The environment {{ service_name }}'s python tooling is graded in"
+description = "The environment {{ name }}'s python tooling is graded in"
 # 3.14 IS THE FLEET STANDARD, and the formatter's PEP 758 output
 # (`except A, B:`) is syntax an older interpreter refuses.
 requires-python = ">=3.14"
@@ -35,7 +35,7 @@ line-length = 100
 testpaths = ["tests"]
 {%- else -%}
 [project]
-name = "{{ service_name }}"
+name = "{{ name }}"
 dynamic = ["version"]
 description = "{{ description }}"
 requires-python = ">=3.14"
@@ -57,11 +57,11 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/robfischer1/{{ service_name }}"
+Repository = "https://github.com/robfischer1/{{ name }}"
 {%- if mcp %}
 
 [project.scripts]
-{{ service_name }} = "{{ package_name }}.server:main"
+{{ name }} = "{{ package_name }}.server:main"
 {%- endif %}
 
 [project.optional-dependencies]

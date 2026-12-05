@@ -10,7 +10,8 @@ Defined in `copier.yml`. Computed answers (`when: false`) are never asked.
 |---|---|---|---|
 | `project_name` | str | none | always |
 | `package_name` | str | snake_case of `project_name` | always |
-| `service_name` | str | kebab-case of `project_name` | always |
+| `service_name` | str | kebab-case of `project_name` | always. Legacy; seeds `name`. |
+| `name` | str | `service_name` | always. Distribution, repo and image name: the fleet's one name key. |
 | `description` | str | `A standard Forge Python project.` | always |
 | `variant` | choice | `star` | always. `star` ships a container, `library` a wheel, `binary` a release binary. |
 | `is_sdk` | bool | `false` | always. True only in the retired `stellar_core` SDK repo. |
@@ -54,7 +55,7 @@ Prefix is `<PACKAGE_NAME>_` in upper case.
 | `OTEL_ENDPOINT` | `http://hemera-otelcol:4318` | OTLP collector |
 | `OTEL_ENABLED` | `true` | set false to silence export |
 | `KAFKA_BOOTSTRAP` | `localhost:9092` | redpanda broker for the heartbeat |
-| `HEARTBEAT_TOPIC` | `<service_name>._ops.heartbeat` | heartbeat topic |
+| `HEARTBEAT_TOPIC` | `<name>._ops.heartbeat` | heartbeat topic |
 | `HOST`, `PORT` | `127.0.0.1`, the `port` answer | listen address (`mcp` only). Set `HOST=0.0.0.0` for a reachable deploy. |
 | `ALLOWED_HOSTS` | empty | comma list; enables DNS-rebinding protection when set |
 

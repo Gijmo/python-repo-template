@@ -84,7 +84,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_INTERVAL_S = 30.0
 
 # Star name for the heartbeat payload (matches star.toml).
-_STAR_NAME = "{{ service_name }}"
+_STAR_NAME = "{{ name }}"
 
 # Minted once per PROCESS — not per beat, not per client. The fleet's deploy
 # edge: the moment it changes is the moment a new instance took over.

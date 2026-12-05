@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Typed runtime configuration for {{ service_name }}.
+"""Typed runtime configuration for {{ name }}.
 
 Settings resolve from (lowest to highest precedence): the code defaults below
 -> environment variables prefixed `{{ package_name | upper }}_`. Validation runs
@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     # file and reads both; they sat behind `mcp` while heartbeat did not, so every
     # mcp:false render failed mypy on a missing attribute.
     kafka_bootstrap: str = "localhost:9092"
-    heartbeat_topic: str = "{{ service_name }}._ops.heartbeat"
+    heartbeat_topic: str = "{{ name }}._ops.heartbeat"
 {%- if mcp %}
     # Secure by default (S104: binding all interfaces is an operator CHOICE, not
     # a code default). Loopback-only until told otherwise; a star reachable over
