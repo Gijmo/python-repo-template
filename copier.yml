@@ -70,8 +70,13 @@ package_name:
 
 service_name:
   type: str
-  help: Distribution / repo / image name (kebab-case); also the console-script when mcp
+  help: "Legacy name key, replaced by `name` (it seeds that default); kept so an answers file without `name` still updates."
   default: "{{ project_name | lower | replace(' ', '-') | replace('_', '-') }}"
+
+name:
+  type: str
+  help: "Distribution / repo / image name (kebab-case), also the console-script when mcp: the one name key every Forge template answers; defaults from `service_name`."
+  default: "{{ service_name }}"
 
 description:
   type: str
@@ -313,9 +318,9 @@ _tasks:
   # the door's canonical hostname (HTTPS, and it survives an address change,
   # unlike the raw :8215 tailnet address). Idempotent (set-url-or-add where the
   # task is): a re-strike into a reused workdir must converge.
-  - command: git remote set-url origin https://git.notusmi.com/{{ service_name }}.git 2>/dev/null || git remote add origin https://git.notusmi.com/{{ service_name }}.git
+  - command: git remote set-url origin https://git.notusmi.com/{{ name }}.git 2>/dev/null || git remote add origin https://git.notusmi.com/{{ name }}.git
     when: "{{ _copier_operation == 'copy' }}"
-  - command: git remote set-url github https://github.com/robfischer1/{{ service_name }}.git 2>/dev/null || git remote add github https://github.com/robfischer1/{{ service_name }}.git
+  - command: git remote set-url github https://github.com/robfischer1/{{ name }}.git 2>/dev/null || git remote add github https://github.com/robfischer1/{{ name }}.git
     when: "{{ _copier_operation == 'copy' }}"
   - command: uv sync --extra dev
     when: "{{ _copier_operation == 'copy' }}"

@@ -6,14 +6,14 @@
 |---|---|
 | Kind | {{ 'Service (a star)' if variant == 'star' else ('Library (a published wheel)' if variant == 'library' else 'Release binary (CLI)') }} |
 | Package | `{{ package_name }}` |
-| Repo | `rob/{{ service_name }}` |
+| Repo | `rob/{{ name }}` |
 
 ## Run
 {%- if mcp %}
 
 ```bash
 uv sync
-uv run {{ service_name }}
+uv run {{ name }}
 ```
 
 The server listens on `127.0.0.1:{{ port }}` by default. Settings come from `{{ package_name | upper }}_*` environment variables.

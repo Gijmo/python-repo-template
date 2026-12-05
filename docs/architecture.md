@@ -36,7 +36,7 @@ flowchart LR
 
 | Task | When |
 |---|---|
-| `git init`, set `origin` (`https://git.notusmi.com/<service_name>.git`) and `github` remotes | copy |
+| `git init`, set `origin` (`https://git.notusmi.com/<name>.git`) and `github` remotes | copy |
 | `uv sync --extra dev` | copy |
 | `uv lock` (so `uv sync --locked` in the gate never meets a stale lock) | both |
 

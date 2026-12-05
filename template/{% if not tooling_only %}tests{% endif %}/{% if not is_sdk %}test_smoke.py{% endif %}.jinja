@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Smoke tests for {{ service_name }}."""
+"""Smoke tests for {{ name }}."""
 
 import re
 
@@ -58,5 +58,5 @@ def test_oneiroi_hook() -> None:
 
 
 def test_server_name() -> None:
-    assert mcp.name == "{{ service_name }}"
+    assert mcp.name == "{{ name }}"
 {%- endif %}

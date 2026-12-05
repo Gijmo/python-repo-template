@@ -1,7 +1,6 @@
 {%- macro q(value) -%}
 "{{ value | string | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\t', '\\t') }}"
 {%- endmacro -%}
-{%- set name = service_name -%}
 # Rendered by copier from the catalog answers in .copier-answers.yml; do not edit
 # by hand. Change an answer there and run `copier update`.
 apiVersion: "backstage.io/v1alpha1"

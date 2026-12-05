@@ -30,7 +30,7 @@ below for how to actually validate a change.
 ## Architecture / module map
 
 ```
-copier.yml            # Questions (project_name, package_name, service_name,
+copier.yml            # Questions (project_name, package_name, service_name, name,
                        # mcp, sovereign_database, db_kind, port,
                        # star_namespace, author_name, year) + _tasks (post-copy
                        # setup pipeline, see below).
@@ -117,7 +117,7 @@ template), invoked entirely through the `copier` CLI:
   ADDS files a star has never had and rewrites nothing else.
 
 Inside a *rendered* repo, the entry points are:
-- `mcp: true` → console script `{service_name} = "{package_name}.server:main"`
+- `mcp: true` → console script `{name} = "{package_name}.server:main"`
   (see `pyproject.toml.jinja` `[project.scripts]`), which runs
   `server.main()` — starts the heartbeat thread then `mcp.run()`.
 - `mcp: false` → `star.toml`'s `[logic] entrypoint` is
