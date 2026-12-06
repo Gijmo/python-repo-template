@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - `_subdirectory: template`. Path segments carry Jinja. A segment such as `{% if mcp %}server.py{% endif %}` renders empty when false, and copier skips the file.
-- A `.jinja` suffix means the content is templated and the suffix is stripped. Files without it are copied byte for byte (`CODE_OF_CONDUCT.md`, `SECURITY.md`, `cosign.pub`, `justfile`, `cliff.toml`). The `justfile` is deliberately not `.jinja`, because just and Jinja share `{{ }}`.
+- A `.jinja` suffix means the content is templated and the suffix is stripped. Files without it are copied byte for byte (`CODE_OF_CONDUCT.md`, `SECURITY.md`, `cosign.pub`, `justfile`). The `justfile` is deliberately not `.jinja`, because just and Jinja share `{{ }}`.
 - `template/src` and `template/tests` are gated by `not tooling_only`. Files under `src/<package>/` are gated by `service_skeleton`, `runs_process`, `mcp`, `oneiroi_stub` and `is_sdk`.
 - `service_skeleton` (`variant != 'library'`) and `runs_process` (`variant != 'library' or mcp`) are computed answers (`when: false`), re-derived on update.
 

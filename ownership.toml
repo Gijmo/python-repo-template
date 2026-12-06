@@ -14,12 +14,6 @@ open = true
 note = "repo orientation prose: repo-owned, generated, or retired?"
 
 [[path]]
-path = "cliff.toml"
-owner = "template"
-copier = "render"
-agrees = true
-
-[[path]]
 path = "CODE_OF_CONDUCT.md"
 owner = "template"
 copier = "render"
