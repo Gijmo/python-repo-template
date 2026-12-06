@@ -122,9 +122,10 @@ note = "reserved"
 
 [[path]]
 path = "mkdocs.yml"
-owner = "template"
-copier = "render"
+owner = "tool:techdocs"
+copier = "absent"
 agrees = true
+note = "derived at build by foundry-tools internal/techdocs from .copier-answers.yml and docs/; a carried one is red (fleet:techdocs)"
 
 [[path]]
 path = "pyproject.toml"
