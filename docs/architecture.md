@@ -28,7 +28,7 @@ flowchart LR
 
 ## Ownership on update
 
-`_skip_if_exists` lists every rendered path, including `pyproject.toml`, `.gitignore`, `justfile`, `src/**`, `tests/**`, `.github/**`, `rules/**` and `cosign.pub`. After birth the star owns them. A change every star must take goes out as a fleet sweep, one pull per repo.
+`_skip_if_exists` lists every rendered path, including `pyproject.toml`, `.gitignore`, `justfile`, `src/**`, `tests/**`, `rules/**` and `cosign.pub`. After birth the star owns them. A change every star must take goes out as a fleet sweep, one pull per repo.
 
 ## Tasks
 

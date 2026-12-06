@@ -82,13 +82,6 @@ copier = "render"
 agrees = true
 
 [[path]]
-path = ".github/"
-owner = "template"
-copier = "skip"
-agrees = false
-note = "create-only today; template ownership waits on a converging sweep"
-
-[[path]]
 path = ".gitignore"
 owner = "template"
 copier = "render"
