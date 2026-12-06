@@ -53,7 +53,6 @@ _skip_if_exists:
   # rules/** is the star's own additions to the fleet's SAST scan, plus the
   # inert copy rules/sast/fleet-python.yml. CI runs foundry-tools' embedded
   # ruleset whatever the copy says.
-  - .github/**
   - rules/**
   # TechDocs: born once, then the star's
   - docs/**
