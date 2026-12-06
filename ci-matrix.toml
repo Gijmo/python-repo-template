@@ -15,7 +15,6 @@ answers = { project_name = "Gate Py", variant = "star", mcp = true }
 # over it (the refresh the Scaffolder birth Job runs) and builds and tests the result.
 newborn = true
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "mkdocs.yml",
   "docs/index.md",
   ".gitignore",
   "src/gate_py/server.py",
@@ -33,7 +32,7 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "tests/conftest.py",
   "tests/test_network_guard.py",
 ]
-absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo", "src/gate_py/__main__.py"]
+absent = ["mkdocs.yml", "rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo", "src/gate_py/__main__.py"]
 
 [[case]]
 # A STAR WITHOUT MCP still has the whole skeleton (heartbeat, health, settings,
@@ -45,7 +44,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forge
 name = "star-no-mcp"
 answers = { project_name = "Gate Py", variant = "star", mcp = false }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "mkdocs.yml",
   "docs/index.md",
   "pyproject.toml",
   "src/gate_py/settings.py",
@@ -55,7 +53,7 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "src/gate_py/oneiroi.py",
   "tests/test_smoke.py",
 ]
-absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo", "src/gate_py/server.py"]
+absent = ["mkdocs.yml", "rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo", "src/gate_py/server.py"]
 
 [[case]]
 # `variant: library` MEANS A DISTRIBUTION, NOT A SERVICE (Rob's ruling,
@@ -69,7 +67,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forge
 name = "library"
 answers = { project_name = "Gate Py", variant = "library", mcp = false }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "mkdocs.yml",
   "docs/index.md",
   ".gitignore",
   "pyproject.toml",
@@ -78,7 +75,7 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "tests/conftest.py",
   "tests/test_network_guard.py",
 ]
-absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
+absent = ["mkdocs.yml", "rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   "src/gate_py/settings.py",
   "src/gate_py/health.py",
@@ -98,7 +95,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 name = "library-mcp"
 answers = { project_name = "Gate Py", variant = "library", mcp = true }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "mkdocs.yml",
   "docs/index.md",
   "pyproject.toml",
   "src/gate_py/server.py",
@@ -107,7 +103,7 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   "src/gate_py/heartbeat.py",
   "tests/test_smoke.py",
 ]
-absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
+absent = ["mkdocs.yml", "rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   ".dockerignore",
   "src/gate_py/observability.py",
@@ -124,7 +120,6 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 name = "is-sdk"
 answers = { project_name = "Gate Py", variant = "library", mcp = false, is_sdk = true }
 present = ["rules/sast/fleet-python.yml", "ruff.toml",
-  "mkdocs.yml",
   "docs/index.md",
   ".gitignore",
   "pyproject.toml",
@@ -137,7 +132,7 @@ present = ["rules/sast/fleet-python.yml", "ruff.toml",
   # heartbeat runner on its next update.
   "src/gate_py/heartbeat.py",
 ]
-absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
+absent = ["mkdocs.yml", "rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   ".dockerignore",
   # A STAR'S STUB OF THE OP-CONTRACT IS CIRCULAR IN THE REPO THAT PROVIDES IT:
@@ -161,7 +156,7 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 name = "tooling-only"
 answers = { project_name = "Gate Py", variant = "binary", mcp = false, tooling_only = true }
 present = ["rules/sast/fleet-python.yml", "ruff.toml", ".gitignore", "pyproject.toml", ".python-version"]
-absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
+absent = ["mkdocs.yml", "rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
   ".forgejo",
   "src",
   "tests",
@@ -180,4 +175,4 @@ absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks",
 name = "sovereign-db"
 answers = { project_name = "Gate Py", mcp = true, sovereign_database = true }
 present = ["rules/sast/fleet-python.yml", "ruff.toml", ".gitignore", "pyproject.toml", "src/gate_py/server.py"]
-absent = ["rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo"]
+absent = ["mkdocs.yml", "rules/sast/dataflow.yml", "stages.just", "dev.just", "hooks", ".forgejo"]

@@ -38,7 +38,7 @@ An update adds files the repo never had. It rewrites nothing else: every rendere
 - When `mcp`: `server.py`, a stateless FastMCP streamable-HTTP server with no tools registered; the star adds its own.
 - `tests/` with a smoke test and an autouse no-network guard.
 - `pyproject.toml` with ruff `select = ["ALL"]`, mypy strict, pytest with coverage.
-- `justfile`, `rules/sast/fleet-python.yml` and `ruff.toml` (inert copies of the CI rulesets), `cosign.pub`, `mkdocs.yml` and `docs/index.md` (a TechDocs site), and the community files (LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT).
+- `justfile`, `rules/sast/fleet-python.yml` and `ruff.toml` (inert copies of the CI rulesets), `cosign.pub`, `docs/index.md` (a TechDocs site, its MkDocs configuration derived), and the community files (LICENSE, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT).
 - `.dockerignore` for `variant: star`.
 
 The Dockerfile, `compose.yaml`, `star.toml` and CI workflows are not rendered. The door derives the image, the lanes and `star.toml`.
