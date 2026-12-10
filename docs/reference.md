@@ -24,7 +24,6 @@ Defined in `copier.yml`. Computed answers (`when: false`) are never asked.
 | `sovereign_database` | bool | `false` | `mcp` |
 | `db_kind` | choice | `postgres` (or `pgvector`) | `mcp and sovereign_database` |
 | `port` | int | `8000` | `variant == 'star' and mcp` |
-| `verb_prefix` | str | empty | `mcp` |
 | `critical_modules` | str | empty | always |
 | `author_name` | str | `Rob Fischer` | always |
 | `year` | int | the render year | always |
