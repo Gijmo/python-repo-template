@@ -86,6 +86,7 @@ name:
   type: str
   help: "Distribution / repo / image name (kebab-case), also the console-script when mcp: the one name key every Forge template answers; defaults from `service_name`."
   default: "{{ service_name }}"
+  validator: "{% if not (name | regex_search('^[a-z][a-z0-9-]{1,62}$')) %}name must match ^[a-z][a-z0-9-]{1,62}$, the fleet repo-name rule birth enforces{% endif %}"
 
 description:
   type: str
@@ -194,12 +195,6 @@ port:
   default: 8000
   when: "{{ variant == 'star' and mcp }}"
 
-verb_prefix:
-  type: str
-  help: "Hades verb namespace (e.g. 'graph'); blank = bare verbs. Rendered into the /infra roster row + hades route table."
-  default: ""
-  when: "{{ mcp }}"
-
 # --- Mutation gate (Test Hardening C1) -----------------------------------------
 # Space-separated source paths whose tests must BITE, not merely run. Blank (the
 # default) stamps no mutation.yml at all — deliberately. A mutation gate over a
@@ -211,84 +206,6 @@ critical_modules:
   type: str
   help: "Modules whose tests must bite, space-separated (e.g. 'src/pkg/policy.py'). Blank = no mutation gate."
   default: ""
-
-# --- Backstage catalog --------------------------------------------------------
-# These answers are the repo's catalog record: argus builds its Backstage
-# Component from .copier-answers.yml alone, so nobody keeps a catalog file:
-# change an answer here and run `copier update`. The roster Hades routes by
-# comes from the Backstage API, so what they say is load-bearing there
-# (verb-prefix above all).
-catalog_managed:
-  type: bool
-  help: "Build the repo's Backstage Component from these answers (argus); false leaves it out of the catalog."
-  default: false
-
-repo_owner:
-  type: str
-  help: "The ourea org that holds the repo (the source location)."
-  default: rob
-
-catalog_owner:
-  type: str
-  help: "The Backstage group that owns the component (spec.owner)."
-  default: "{{ repo_owner }}"
-
-lifecycle:
-  type: str
-  help: "Backstage lifecycle."
-  choices:
-    - experimental
-    - production
-    - deprecated
-  default: experimental
-
-component_type:
-  type: str
-  help: "Backstage component type."
-  choices:
-    - service
-    - library
-  default: "{{ 'service' if variant == 'star' else 'library' }}"
-
-kubernetes_namespace:
-  type: str
-  help: "Namespace the workload runs in (Backstage's Kubernetes tab: id and selector app=<name>). Blank = no workload."
-  default: "{{ 'prime' if variant == 'star' else '' }}"
-
-openapi_url:
-  type: str
-  help: "URL of the served openapi.json (forge.notusmi.com/openapi). Blank = none."
-  default: ""
-
-depends_on:
-  type: str
-  help: "Components this one depends on, space-separated repo names (e.g. 'chaos eros'). Blank = none."
-  default: ""
-
-system:
-  type: str
-  help: "The System the component sits in (spec.system and forge.notusmi.com/system). Blank = none."
-  default: ""
-
-scaffolded_from:
-  type: str
-  help: "The Scaffolder template that birthed the repo (spec.scaffoldedFrom); a Backstage birth sets it. Blank = none."
-  default: ""
-
-catalog_annotations:
-  type: yaml
-  help: "Further metadata.annotations, verbatim (probe declarations, vault.io/secrets-path)."
-  default: {}
-
-catalog_tags:
-  type: str
-  help: "metadata.tags, space-separated."
-  default: python
-
-catalog_links:
-  type: yaml
-  help: "metadata.links, verbatim: a list of {url, title}."
-  default: []
 
 author_name:
   type: str
@@ -308,16 +225,9 @@ star_namespace:
   help: "Sovereign namespace this star owns (no shared tables across stars)"
   default: "{{ package_name }}"
 
-
-
 # Setup tasks. Most are init-only (gated to copy), EXCEPT `uv lock`, which also
 # runs on `copier update` so a template pyproject change never leaves a stale
 # lock. copy leaves a ready git repo with a synced env + installed hooks.
-helm:
-  type: yaml
-  help: "Helm values for this repo's chart, nested; copier update keeps them. {} takes the chart's defaults."
-  default: {}
-
 _tasks:
   - command: git init -q
     when: "{{ _copier_operation == 'copy' }}"
