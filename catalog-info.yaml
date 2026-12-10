@@ -1,0 +1,16 @@
+# This repo's Backstage catalog entity, owned and edited here.
+apiVersion: "backstage.io/v1alpha1"
+kind: "Component"
+metadata:
+  name: "python-repo-template"
+  description: "Copier template that scaffolds a standard, container-ready Forge Python project."
+  annotations:
+    backstage.io/source-location: "url:https://git.notusmi.com/rob/python-repo-template"
+    backstage.io/techdocs-ref: "dir:."
+  tags:
+    - "config"
+spec:
+  type: "config"
+  lifecycle: "experimental"
+  owner: "group:default/rob"
+  system: "python-repo-template"
