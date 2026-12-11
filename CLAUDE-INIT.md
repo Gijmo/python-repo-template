@@ -1,6 +1,6 @@
 # CLAUDE-INIT.md
 
-Orientation for changing `rob/python-repo-template`, the copier template every new Forge Python repo is born from. Nothing here builds or runs: `template/` (`_subdirectory` in `copier.yml`) is the only part consumer repos receive, and every other file serves this repo alone. Where this file and `docs/` disagree, check the code; parts of `docs/` are stale. Never create or edit `CLAUDE.md` or `AGENTS.md`; gavel compiles them.
+Orientation for changing `rob/python-repo-template`, the copier template every new Forge Python repo is born from. Nothing here builds or runs: `template/` (`_subdirectory` in `copier.yml`) is the only part consumer repos receive, and every other file serves this repo alone. Never create or edit `CLAUDE.md` or `AGENTS.md`; gavel compiles them.
 
 This file stays at the repo root. Never add a `CLAUDE-INIT.md` under `template/`: one generic copy would be wrong in every consumer repo. `test_claude_init.py` fails when one appears.
 
