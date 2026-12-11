@@ -33,7 +33,7 @@ flowchart LR
 
 | Group | Paths | On update |
 |---|---|---|
-| Star-owned (`_skip_if_exists`) | `pyproject.toml`, `README.md`, `CONTRIBUTING.md`, `src/**`, `tests/**`, `LICENSES/**`, `rules/**`, `docs/**`, `.python-version`, `.dockerignore` | an existing file is untouched |
+| Star-owned (`_skip_if_exists`) | `pyproject.toml`, `README.md`, `CONTRIBUTING.md`, `src/**`, `tests/**`, `LICENSES/**`, `docs/**`, `.python-version`, `.dockerignore` | an existing file is untouched |
 | Template-owned (the rest) | `justfile`, `ruff.toml`, `.gitignore`, `.editorconfig`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `cosign.pub` | three-way merged with local edits |
 
 A change every star must take to a star-owned file goes out as a fleet sweep, one pull per repo.

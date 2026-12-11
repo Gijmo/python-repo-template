@@ -10,8 +10,7 @@ _exclude:
   - ".DS_Store"
   - ".svn"
   - "/catalog-info.yaml"
-  # rules/** is laid by `rulesets emit` at birth (argus runs it in the render Job) and
-  # kept current by CI (fleet:ci-config-current), so copier never renders or updates it.
+  # rules/** is the birth Job's `rulesets emit` and CI's, never copier's.
   - "rules/**"
 _min_copier_version: "9.0.0"
 
