@@ -8,6 +8,8 @@ Documentation lives in `docs/` and is served by Backstage TechDocs:
 ## Quickstart
 
 ```bash
-copier copy https://git.notusmi.com/rob/python-repo-template my-new-service
-cd my-new-service && copier update   # later, to take template changes
+copier copy --trust https://git.notusmi.com/rob/python-repo-template my-new-service
+cd my-new-service && copier update --trust   # later, to take template changes
 ```
+
+`--trust` is required because the template runs setup tasks.
