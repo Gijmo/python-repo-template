@@ -1,215 +1,57 @@
-Codebase orientation for AI sessions. Posture and governance live in
-AGENTS.md (rendered from the hub's governance); this file is the repo-specific map, read on
-demand.
+# CLAUDE-INIT.md
 
-## Overview
+Orientation for changing `rob/python-repo-template`, the copier template every new Forge Python repo is born from. Nothing here builds or runs: `template/` (`_subdirectory` in `copier.yml`) is the only part consumer repos receive, and every other file serves this repo alone. Where this file and `docs/` disagree, check the code; parts of `docs/` are stale. Never create or edit `CLAUDE.md` or `AGENTS.md`; gavel compiles them.
 
-`python-repo-template` is a **copier template**, not a runnable project. It
-has no `pyproject.toml`, no source package, no tests of its own at the repo
-root — everything that looks like Python/Docker/CI config lives under
-`template/` and is Jinja-rendered into a *new* repo by `copier copy`. Rob
-runs `copier copy gh:robfischer1/python-repo-template <new-repo>`, answers
-the prompts in `copier.yml`, and gets back either:
+This file stays at the repo root. Never add a `CLAUDE-INIT.md` under `template/`: one generic copy would be wrong in every consumer repo. `test_claude_init.py` fails when one appears.
 
-- a **FastMCP constellation star** (`mcp: true`, the default) — a
-  streamable-HTTP MCP service with the born-with op-contract, heartbeat,
-  Dockerfile, Compose stack, and `star.toml`; or
-- a **plain Python library/CLI** (`mcp: false`) — same QA/CI/lint spine, no
-  service machinery.
+## Commands
 
-Role in the fleet: this is the genesis point for every new Forge Python
-repo. It lays the pure-code body. Copier owns repo creation; governance
-(`.claude/`, `AGENTS.md`) is not a copier task — it is cast on the
-foundry-stocks landing and laid onto a host by gavel (see the header comment
-block in `copier.yml`).
+- Render the working tree, uncommitted edits included:
+  `uvx copier copy --trust --skip-tasks --vcs-ref=HEAD --defaults --data project_name="Gate X" . <empty dir outside the repo>`
+  The default is an MCP star; `ci-matrix.toml` lists the answers for every other shape.
+- Run this repo's tests from a worktree: `uvx pytest -q -c /dev/null --rootdir=.`. One test: append `test_gitignore_sync.py`. The suites in `tools/` fetch copier, ruff and semgrep, so they need the network.
+- Build and test a newborn: CI does it (`template:newborn-python` renders the `newborn = true` case, `star`, runs `tools/birth_refresh.py` over it, then `uv sync --locked` and pytest). `tools/test_render_formatted.py` runs ruff over `star`, `star-no-mcp` and `library`. No CI check runs mypy on a render, so run `uv run mypy src tests` in one after changing rendered source.
+- Test an update before landing a change to `copier.yml`: in a scratch clone, render an older tag into a scratch git repo, commit it, then run `uvx copier update --trust --skip-tasks --defaults --vcs-ref=HEAD` there and read `git status`.
+- Land: push a branch, open it with `git_pr`, read CI with `repo_ci_logs` (repo + pr). The atoms specific to templates are `template:render-matrix`, `template:newborn-python` and `template:shared-boilerplate`; `python:pytest` runs the root and `tools/` tests.
 
-**When editing this repo**, you are editing the *generator*, not a service.
-There is nothing to `uv sync` or `pytest` here directly — see Build/Test/Run
-below for how to actually validate a change.
+## Architecture
 
-## Architecture / module map
+**How a change reaches a new repo.** The door tags a landing only when both hold: a commit type moves the version (`feat`, `fix`, `perf`, `refactor`, `revert`, `remove`, `deprecate`, or any `!`), and the diff touches `copier.yml` or a non-excluded path under `template/`. argus (`internal/slab/birth`) then serves Backstage births from the newest tag with `--skip-tasks`, and runs `tools/birth_refresh.py` over the render to write `uv.lock`. So `_tasks` run in full only for a hand-run `copier copy --trust`, never in a birth.
 
-```
-copier.yml            # Questions (project_name, package_name, service_name, name,
-                       # mcp, sovereign_database, db_kind, port,
-                       # star_namespace, author_name, year) + _tasks (post-copy
-                       # setup pipeline, see below).
-README.md              # This template repo's own user-facing doc.
-template/               # _subdirectory in copier.yml — the tree that gets
-                        # rendered. Every path under here can itself contain
-                        # Jinja in the FILENAME (conditional files/dirs) as
-                        # well as in file CONTENT (.jinja suffix).
-```
+**How a change reaches an existing repo.** Renovate opens a `copier` pull in each consumer that runs `copier update` to the new tag. What it changes depends on which group the path is in:
 
-Inside `template/`:
+| Group | Paths | On update |
+| :-- | :-- | :-- |
+| Consumer-owned (`_skip_if_exists`) | `pyproject.toml`, `README.md`, `CONTRIBUTING.md`, `src/**`, `tests/**`, `LICENSES/**`, `rules/**`, `docs/**`, `.python-version`, `.dockerignore` | existing file untouched |
+| Template-owned (everything else) | `justfile`, `ruff.toml`, `.gitignore`, `.editorconfig`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `cosign.pub` | three-way merged with local edits |
 
-- **`pyproject.toml.jinja`** — PEP 621 project, hatchling build backend,
-  version single-sourced from `src/{{package_name}}/__init__.py`. Carries
-  the canonical Forge lint/type/test policy: ruff `select = ["ALL"]` with a
-  documented ignore list, mypy strict, pytest+coverage. Adds
-  `mcp[cli]` when `mcp`, `psycopg`/
-  `pgvector` extras when `sovereign_database`. Resolves `forge-testkit` from
-  the fleet's own PyPI index (`[[tool.uv.index]]`).
-- **`star.toml.jinja`** — the constellation `StarManifest` (validated by
-  `constellation.manifest.StarManifest`, a pydantic model in the sibling
-  `constellation` repo). Every stamped repo is a *candidate star*; `admit.yml`
-  reads this at PR time. Carries `[governance].bundle/tag/digest` — the
-  cosign-signed policy pin that Renovate bumps.
-- **`src/{{package_name}}/`** — the package skeleton (directory name is
-  itself Jinja, rendered from the `package_name` answer):
-  - `__init__.py.jinja` — `__version__ = "0.1.0"` (single source for hatch).
-  - `settings.py.jinja` — `pydantic_settings.BaseSettings`, env-prefixed
-    `{PACKAGE_NAME}_`. Adds `host`/`port`/`kafka_bootstrap`/`heartbeat_topic`
-    when `mcp`.
-  - `health.py.jinja` — the born-with `{live, ready, metrics}` op-contract
-    as a local stdlib `HealthState` (with `introspect()`); it came from the
-    `stellar_core` SDK until that retired on 2026-10-18. Stub health, meant
-    to be wired to real probes.
-  - `heartbeat.py.jinja` — daemon thread publishing `HealthState` to redpanda
-    (Redpanda) via its own `beat()` payload builder every 30s. `confluent_kafka` is
-    lazy-imported (optional `kafka` extra); missing extra/broker degrades to
-    "no heartbeat," never crashes the server.
-  - `observability.py.jinja` — OTLP wiring stub, resolves the Hemera
-    collector endpoint from settings; SDK setup itself is a wiring point
-    left for the generated repo to fill in.
-  - `oneiroi.py.jinja` — no-op memory-emission hook stub (`emit_memory`),
-    wiring point for the future Oneiroi memory plane.
-  - `{% if mcp %}server.py{% endif %}.jinja` — the FastMCP server: a `ping`
-    tool, `TransportSecuritySettings` (DNS-rebinding protection, defaulted
-    OFF/allow-all since stars sit behind the Hades gateway), `main()` that
-    starts the heartbeat then runs `mcp.run(transport="streamable-http")`.
-    Only materializes when `mcp: true` (the whole filename is empty/absent
-    when `mcp: false`, copier's conditional-file idiom).
-- **`tests/test_smoke.py.jinja`** — version-format check, settings load,
-  health surface, observability endpoint, oneiroi no-raise, and (when `mcp`)
-  the `ping` tool + server name.
-- **No `.forgejo/` at all, and that is the current shape rather than an
-  omission.** This template used to pour `ci.yml`, `admit.yml`, a gated
-  `deploy.yml` and a `versions.env` pinning the tool versions the last two
-  shared. All four were caller stubs for the Forgejo act-runner, which
-  retired — the gate is the door's runner now. A stamp gets its PR gate, its
-  admission check and its image build from the door's lanes, which are
-  declared centrally and always current, so there is nothing per-repo left to
-  pour and nothing per-repo left to drift.
-- **`rules/sast/fleet-python.yml`** and **`ruff.toml`** — inert copies of the
-  CI rulesets foundry-tools embeds, written by `rulesets emit` under a header
-  that says they are informational only. CI runs its own embedded copy for
-  every language a tree holds; editing these changes nothing.
-- **`cosign.pub`** — the fleet's public verification key.
-- **`{{_copier_conf.answers_file}}.jinja`** → renders to
-  `.copier-answers.yml`, copier's own bookkeeping file (records template +
-  answers for `copier update`; the only file it still 3-way merges is
-  `pyproject.toml`).
-- Community publish-set: `README.md.jinja`, `CONTRIBUTING.md.jinja`,
-  `CHANGELOG.md.jinja`, `LICENSE.jinja` (Apache-2.0), `CODE_OF_CONDUCT.md`,
-  `SECURITY.md` (last two are NOT `.jinja` — copied verbatim, no
-  placeholders inside).
+A change to a consumer-owned file therefore reaches births only; existing repos need one pull each. There are no `_migrations`.
 
-## Entry points
+**What renders.** Conditions sit in file and directory names as Jinja: copier drops a path whose rendered segment is empty. `.jinja` files are rendered and lose the suffix; other files are copied byte for byte. Search `template/` by content, because a conditional path does not match its rendered name.
 
-This repo itself has no CLI/server entry point — it is data (a copier
-template), invoked entirely through the `copier` CLI:
+- `variant` (`star`, `library`, `binary`) decides whether the service modules render: settings, health, heartbeat, observability, oneiroi. `copier.yml` computes `service_skeleton` and `runs_process` from it and `mcp`, and file names test those.
+- `mcp` (default true) adds `server.py` in any variant, plus the three modules it needs in a library.
+- `tooling_only` drops `src/` and `tests/` whole, for a repo whose Python is tooling around another language's product.
+- `is_sdk` exists for stellar-core alone. It renders a placeholder `heartbeat.py` so an update does not delete the runner that repo keeps there.
+- `sovereign_database` and `db_kind` change only the extras in `template/pyproject.toml.jinja`.
 
-- `copier copy <this-repo> <dest>` — scaffold a new repo (see README "Use").
-- `copier update` (run *inside* a previously-generated repo) — pull template
-  changes. Every rendered path is `_skip_if_exists` EXCEPT `pyproject.toml`
-  (the one merge seam) and `.copier-answers.yml` (copier's own). So an update
-  ADDS files a star has never had and rewrites nothing else.
+The template ships no Dockerfile, compose file, `star.toml` or workflow.
 
-Inside a *rendered* repo, the entry points are:
-- `mcp: true` → console script `{name} = "{package_name}.server:main"`
-  (see `pyproject.toml.jinja` `[project.scripts]`), which runs
-  `server.main()` — starts the heartbeat thread then `mcp.run()`.
-- `mcp: false` → `star.toml`'s `[logic] entrypoint` is
-  `"{package_name}:main"` (a console entrypoint the generated library/CLI is
-  expected to define — the template does not stub this function itself for
-  the non-MCP case).
+**CI matrix.** `ci-matrix.toml` is the list of renders `template:render-matrix` checks for `present` and `absent` paths. CI also renders the recorded answers of real consumers, one per distinct shape, so a pull can fail on a `real-rob-<repo>` case that no file here names. A new conditional path needs a `present` entry in one case and an `absent` entry in the others. The atom code is in foundry-tools (`atoms/template/`), not here.
 
-## Build / Test / Run
+## Traps
 
-The template repo has no build/test of its own. To validate a change to
-the template, render it and run the *generated* repo's checks (commands
-sourced from `pyproject.toml.jinja` and the door's gate atoms
-— do not execute without Rob's go-ahead):
-
-```bash
-# Render a throwaway instance (defaults + minimal overrides):
-copier copy . /tmp/smoke-test --data project_name="Smoke Test" --defaults
-
-# Then, inside the rendered repo:
-cd /tmp/smoke-test
-uv sync --extra dev
-uv run ruff check .
-uv run mypy src tests
-uv run pytest -q
-uv run --with pip-audit pip-audit
-```
-
-Re-render with each meaningfully different answer combination before
-trusting a template edit — `mcp`, `sovereign_database`, and
-`db_kind` each gate materially different pyproject content.
-
-The `_tasks` pipeline in `copier.yml` (what runs on a real `copier copy`,
-in order): normalize `.copier-answers.yml`'s trailing newline → `git init`
-→ add `origin` (Forgejo) + `github` (mirror) remotes → `uv sync --extra dev`
-→ `uv lock` (also runs on `update`, unconditionally). No spec-kit task:
-spec-kit is a per-repo opt-in through Backstage's forge-enable-speckit. A
-failure anywhere rolls
-back the whole stamp (copier task semantics) — no half-scaffolded repo is
-left behind.
-
-## Conventions and gotchas
-
-- **Filenames carry Jinja too, not just contents.** `_subdirectory:
-  template` means everything under `template/` is the render root; a path
-  segment like `{% if mcp %}server.py{% endif %}` or
-  `{{package_name}}` is evaluated per-answer. An empty-string render (the
-  `if` false branch) means copier skips that file/dir entirely — this is
-  the standard copier conditional-file idiom, not a bug, when you see it
-  once. It IS suspicious when you see the same target path produced by two
-  different source paths (see next point).
-- **`.jinja` suffix controls templating, not just naming.** Files without
-  `.jinja` (e.g. `CODE_OF_CONDUCT.md`, `SECURITY.md`, `cosign.pub`,
-  `.python-version`) are copied byte-for-byte — no Jinja evaluation inside
-  them even if a `{{ }}` string were present. Files *with* `.jinja` have
-  the suffix stripped on render AND their content passed through Jinja.
-- **The rendered README (`template/README.md.jinja`) legitimately contains
-  Jinja placeholders** — per the task framing for this doc, those are
-  intentional and must stay unresolved; do not "fix" them.
-- **Governance is deliberately NOT in this repo.** There is no `AGENTS.md`
-  or `.claude/` here — by design (see Overview). Don't add one; the
-  generated repo carries none either: its sessions load the ~/Forge
-  CLAUDE.md/AGENTS.md that gavel lays above it, not anything copied from this template.
-- **`forge-testkit`** resolves from the fleet's own
-  PyPI (devpi's `fleet/prod` at `packages.notusmi.com/pypi/fleet/prod/+simple/`)
-  and needs network access to the fleet to resolve; there is no vendoring. It was Nexus's pypi-hosted from
-  2026-09-10 to 2026-09-18 and Forgejo's before that; every version moved
-  each time, hash-identical.
-- **cosign version pin discipline**: `versions.env`'s `COSIGN_VERSION` is
-  read by both `admit.yml` (verify) and `deploy.yml` (sign) — bumping one
-  without the other breaks signature verification across the fleet. Change
-  it in `versions.env` only, never inline in a workflow.
-- **Ruff config is deliberately `select = ["ALL"]` with an explicit ignore
-  list** in `pyproject.toml.jinja` — read the ignore-list comments before
-  assuming a rule is "obviously" wanted; several ignores (e.g. `FBT`,
-  `PLC0415`, `SLF001`) reflect house style decisions, not oversights.
-
-## Related repos
-
-- **`furnace`** — the composer (kit -> die). It once held
-  `docs/service-repo-standard.md`; that doc was deleted (7540647) and nothing
-  replaced it, so this template is the service-repo standard. Governance is not
-  laid by a `_task`; this template does not vendor or invoke furnace's kit content.
-- **`constellation`** — owns the `StarManifest` schema that
-  `star.toml.jinja` renders against, and `stellar_core.build_admission_input`
-  used by `admit.yml`.
-- **`stellar_core`** (Python SDK, RETIRED 2026-10-18; the published wheels
-  stay on devpi) — supplied `HealthState`, the ops adapters and
-  `AsyncHeartbeatPublisher` until the template took them local. `is_sdk`
-  remains only so the SDK's own answers file still renders.
-- **`ouranos`** — publishes the signed policy authority image
-  (`ouranos:policy-vN`) that `admit.yml` evaluates against.
-- **`telescope`** — publishes the signed fleet roster
-  (`telescope:epoch-N`) that `admit.yml` pulls for cross-star checks.
-- Every repo *generated by* this template is itself a candidate
-  constellation star, subject to `admit.yml`'s gate on its first PR.
+- **Two writers on a manifest lose data silently.** `pyproject.toml` was three-way merged until 2026-09-30 while Renovate also wrote it, and the template's copy is always older. Keep every file that Renovate or a toolchain writes in `_skip_if_exists`.
+- **`_skip_if_exists` protects content, not existence.** Copier recreates a listed path the consumer deleted, and deletes a file the template stops rendering when the consumer never edited it. That is how an update once deleted stellar-core's own heartbeat runner.
+- **`settings.py` must hold every field `heartbeat.py` reads, whatever `mcp` is.** The Kafka fields were once gated on `mcp`, so every `mcp: false` render failed mypy.
+- **A fleet package needs two entries:** a source pinned to the `fleet` index in `template/pyproject.toml.jinja`, or uv takes whatever holds the name on public PyPI; and a name in `FLEET_PYPI` in `tools/birth_refresh.py`, or births wait 14 days for each release of it instead of one.
+- **The `uv lock` task has no `when:`, so it also runs on update,** and its `command -v uv` guard must stay: Renovate's container has no uv, and a failing task made Renovate discard the whole update.
+- **`_exclude` replaces copier's defaults.** The list restates `.git`, `__pycache__` and the rest on purpose; dropping one starts rendering it. `/catalog-info.yaml` is listed because without it an update deletes the consumer's own file when an older template version had rendered one.
+- **A `chore`, `docs`, `ci`, `style` or `test` commit under `template/` gets no tag**, so no birth and no update sees it until a later landing is tagged.
+- **Omitting `--vcs-ref=HEAD` renders the newest tag**, not your branch, and the render looks fine. Check `_commit` in the rendered answers file.
+- **pytest in a worktree under `~/Forge` picks up the workspace `pytest.ini`** and fails to collect `tools/`; `-c /dev/null --rootdir=.` avoids it.
+- **`template/.gitignore` is `gitignore.rules` between two marker lines.** Edit both; `test_gitignore_sync.py` compares bytes.
+- **The word `pyright` anywhere under `template/` fails `tools/test_no_pyright.py`.** mypy strict is the one type checker.
+- **Shared boilerplate is compared with other templates' `main`.** `go-repo-template` is canonical for `CODE_OF_CONDUCT.md`, `LICENSE.jinja`, `SECURITY.md` and `ruff.toml` under `template/`; `config-repo-template` for `.editorconfig`, `cosign.pub` and the answers-file template. Change them there first.
+- **Generated copies:** `ruff.toml` and `rules/sast/` (root and `template/`) come from foundry-tools `rulesets emit`. CI scans with its own embedded rules, so editing a copy changes no check and `fleet:ci-config-current` rewrites it.
+- **A lint suppression in a rendered source file fails the matrix**, because every repo born from the template would inherit it.
