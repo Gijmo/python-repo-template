@@ -22,7 +22,7 @@ This file stays at the repo root. Never add a `CLAUDE-INIT.md` under `template/`
 
 | Group | Paths | On update |
 | :-- | :-- | :-- |
-| Consumer-owned (`_skip_if_exists`) | `pyproject.toml`, `README.md`, `CONTRIBUTING.md`, `src/**`, `tests/**`, `LICENSES/**`, `rules/**`, `docs/**`, `.python-version`, `.dockerignore` | existing file untouched |
+| Consumer-owned (`_skip_if_exists`) | `pyproject.toml`, `README.md`, `CONTRIBUTING.md`, `src/**`, `tests/**`, `LICENSES/**`, `docs/**`, `.python-version`, `.dockerignore` | existing file untouched |
 | Template-owned (everything else) | `justfile`, `ruff.toml`, `.gitignore`, `.editorconfig`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `cosign.pub` | three-way merged with local edits |
 
 A change to a consumer-owned file therefore reaches births only; existing repos need one pull each. There are no `_migrations`.

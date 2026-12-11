@@ -151,9 +151,9 @@ note = "two writers: copier rewrites it on every update; moves to _exclude with 
 [[path]]
 path = "rules/"
 owner = "tool:rulesets-emit"
-copier = "skip"
-agrees = false
-note = "copier writes rules/sast/fleet-*.yml at birth; it moves to _exclude once births run `rulesets emit`"
+copier = "absent"
+agrees = true
+note = "in _exclude: argus's birth Job runs `rulesets emit`, and fleet:ci-config-current keeps the copies current"
 
 [[path]]
 path = "SECURITY.md"

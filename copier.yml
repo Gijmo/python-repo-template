@@ -10,6 +10,8 @@ _exclude:
   - ".DS_Store"
   - ".svn"
   - "/catalog-info.yaml"
+  # rules/** is the birth Job's `rulesets emit` and CI's, never copier's.
+  - "rules/**"
 _min_copier_version: "9.0.0"
 
 # dagger.json IS RETIRED (2026-10-24). It declared foundry-tools as the repo's
@@ -61,10 +63,6 @@ _skip_if_exists:
   - .dockerignore
   # .pre-commit-config.yaml is NOT here: it is gone (CA F18, 2026-09-19), and
   # the fleet carries no git hooks (lovelace90-030).
-  # rules/** is the star's own additions to the fleet's SAST scan, plus the
-  # inert copy rules/sast/fleet-python.yml. CI runs foundry-tools' embedded
-  # ruleset whatever the copy says.
-  - rules/**
   # TechDocs: born once, then the star's
   - docs/**
 
