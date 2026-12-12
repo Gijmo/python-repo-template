@@ -23,8 +23,6 @@ from {{ package_name }}.settings import get_settings
 
 
 def test_version() -> None:
-    # Assert a valid X.Y.Z version rather than a frozen literal, so the test
-    # survives version bumps instead of rotting into a CI break.
     assert re.fullmatch(r"\d+\.\d+\.\d+", __version__)
 {%- if runs_process %}
 
@@ -34,7 +32,6 @@ def test_settings_load() -> None:
 
 
 def test_health_surface() -> None:
-    # Born-with operational contract from the local health module.
     state = current_health()
     assert state.live is True
     assert state.ready is True
@@ -43,14 +40,10 @@ def test_health_surface() -> None:
 
 
 def test_observability_endpoint() -> None:
-    # Born-with OTel wiring resolves the exporter target from settings.
     assert configure_telemetry() == get_settings().otel_endpoint
 
 
 def test_oneiroi_hook() -> None:
-    # Born-with Oneiroi memory hook is a safe no-op until the plane is live —
-    # calling it must not raise (it is typed `-> None`, so asserting `is None`
-    # is a mypy func-returns-value error; the no-raise call is the real check).
     # forge-testkit: assert-exempt: no-op memory hook; the no-raise call is the check
     emit_memory("smoke", {"ok": True})
 {%- endif %}
