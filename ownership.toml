@@ -71,7 +71,7 @@ note = "create-only today; template ownership waits on a converging sweep (varia
 [[path]]
 path = "docs/"
 owner = "repo"
-copier = "skip"
+copier = "skip+exclude-on-update"
 agrees = true
 note = "copier seeds docs/index.md at birth"
 
@@ -102,7 +102,7 @@ agrees = true
 [[path]]
 path = "LICENSES/"
 owner = "tool:reuse"
-copier = "skip"
+copier = "skip+exclude-on-update"
 agrees = true
 note = "copier seeds LICENSES/Apache-2.0.txt at birth"
 
@@ -123,7 +123,7 @@ note = "derived at build by foundry-tools internal/techdocs from catalog-info.ya
 [[path]]
 path = "pyproject.toml"
 owner = "repo"
-copier = "skip"
+copier = "skip+exclude-on-update"
 agrees = true
 note = "the package manifest; Renovate writes its dependency pins"
 
@@ -137,7 +137,7 @@ note = "create-only today; template ownership waits on a converging sweep"
 [[path]]
 path = "README.md"
 owner = "tool:docs-writer"
-copier = "skip"
+copier = "skip+exclude-on-update"
 agrees = true
 note = "create-only on purpose: copier seeds it at birth, a CI docs-writer owns it after"
 
@@ -171,7 +171,7 @@ note = "reserved: spec-kit feature specs"
 [[path]]
 path = "src/"
 owner = "repo"
-copier = "skip"
+copier = "skip+exclude-on-update"
 agrees = true
 
 [[path]]
@@ -184,7 +184,7 @@ note = "reserved"
 [[path]]
 path = "tests/"
 owner = "repo"
-copier = "skip"
+copier = "skip+exclude-on-update"
 agrees = true
 
 [[path]]
